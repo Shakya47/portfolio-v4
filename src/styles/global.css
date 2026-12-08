@@ -1,0 +1,266 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: var(--font-cormorant);
+  --font-mono: var(--font-jbmono);
+  --font-sans: var(--font-inter);
+
+  --color-obsidian: #060709;
+  --color-surface-elevated: #121316;
+  --color-surface-card: #0D0F14;
+  --color-surface-hover: #151821;
+
+  --color-platinum: #ECEFF4;
+  --color-cream: #F5F6F8;
+  --color-ash: #6E717A;
+  --color-slate: #8E929E;
+
+  --color-amber-caustic: #E0A86B;
+  --color-amber-soft: #F6BB7D;
+  --color-amber-glow: rgba(224, 168, 107, 0.16);
+
+  --color-cyan-spectral: #598CAD;
+  --color-ice-lunar: #93C5FD;
+  --color-cyan-glow: rgba(89, 140, 173, 0.22);
+
+  --color-emerald-status: #34D399;
+
+  --color-hairline: #1B1E26;
+  --color-hairline-bright: #232732;
+}
+
+:root {
+  --mouse-x: 50vw;
+  --mouse-y: 50vh;
+}
+
+html {
+  scroll-padding-top: 7rem;
+  background-color: #060709;
+  color: #ECEFF4;
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: #060709;
+  color: #ECEFF4;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Hairline borders */
+.border-hairline {
+  border: 0.5px solid #1B1E26;
+}
+.border-hairline-b {
+  border-bottom: 0.5px solid #1B1E26;
+}
+.border-hairline-t {
+  border-top: 0.5px solid #1B1E26;
+}
+.border-hairline-l {
+  border-left: 0.5px solid #1B1E26;
+}
+.border-hairline-r {
+  border-right: 0.5px solid #1B1E26;
+}
+
+/* Architectural grid underlay */
+.grid-underlay {
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.018) 0.5px, transparent 0.5px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.018) 0.5px, transparent 0.5px);
+  background-size: 56px 56px;
+}
+
+/* Reactive Optical Caustic Surfaces */
+.reactive-surface {
+  position: relative;
+  background-color: #0D0F14;
+  border: 0.5px solid #1B1E26;
+  overflow: hidden;
+  transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease;
+}
+
+/* Ensure all internal content sits elevated above the optical backdrop */
+.reactive-surface > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---- Gilded Edge ------------------------------------------------------
+   Instead of a glow under the cursor, light travels along the card's own
+   hairline border: the edge nearest the cursor catches a soft champagne-gold
+   highlight that slides with it, while a faint specular sheen drifts across
+   the surface like light over polished metal. All values are eased in JS
+   (see Layout.astro), so it feels viscous, never twitchy. Real pointers only. */
+.reactive-surface::before,
+.reactive-surface::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* 1. Travelling edge light (1px lines on each side, strength set per edge) */
+.reactive-surface::before {
+  z-index: 4;
+  background:
+    linear-gradient(90deg, transparent calc(var(--px, 0px) - 170px), rgba(246, 218, 168, calc(var(--et, 0) * 0.95)) var(--px, 0px), transparent calc(var(--px, 0px) + 170px)) top / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent calc(var(--px, 0px) - 170px), rgba(246, 218, 168, calc(var(--eb, 0) * 0.95)) var(--px, 0px), transparent calc(var(--px, 0px) + 170px)) bottom / 100% 1px no-repeat,
+    linear-gradient(180deg, transparent calc(var(--py, 0px) - 120px), rgba(246, 218, 168, calc(var(--el, 0) * 0.95)) var(--py, 0px), transparent calc(var(--py, 0px) + 120px)) left / 1px 100% no-repeat,
+    linear-gradient(180deg, transparent calc(var(--py, 0px) - 120px), rgba(246, 218, 168, calc(var(--er, 0) * 0.95)) var(--py, 0px), transparent calc(var(--py, 0px) + 120px)) right / 1px 100% no-repeat;
+}
+
+/* 2. Specular sheen: one broad, barely-there diagonal band following cursor x */
+.reactive-surface::after {
+  z-index: 1;
+  background: linear-gradient(
+    112deg,
+    transparent calc(var(--sx, 50%) - 24%),
+    rgba(255, 238, 205, 0.045) var(--sx, 50%),
+    transparent calc(var(--sx, 50%) + 24%)
+  );
+  opacity: var(--pr, 0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .reactive-surface {
+    transition:
+      border-color 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 0.6s ease,
+      transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+      filter 0.7s ease;
+  }
+  .reactive-surface:hover {
+    background-color: #0E1015;
+    border-color: rgba(224, 168, 107, 0.22);
+    transform: translateY(-2px);
+    box-shadow: 0 22px 60px -28px rgba(224, 168, 107, 0.22), 0 2px 0 rgba(0, 0, 0, 0.2);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .hover-only { display: none !important; }
+}
+
+/* Hardware screw micro-detail */
+.screw {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #111318;
+  border: 0.5px solid rgba(255, 255, 255, 0.18);
+  pointer-events: none;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.screw::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3.5px;
+  height: 0.5px;
+  background: rgba(255, 255, 255, 0.35);
+  transform: translate(-50%, -50%) rotate(42deg);
+  transition: background-color 0.3s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .reactive-surface:hover .screw {
+    border-color: rgba(224, 168, 107, 0.55);
+    box-shadow: 0 0 5px rgba(224, 168, 107, 0.3);
+  }
+
+  .reactive-surface:hover .screw::after {
+    background-color: rgba(224, 168, 107, 0.7);
+  }
+}
+
+/* Custom minimal scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: #060709;
+}
+::-webkit-scrollbar-thumb {
+  background: #1B1E26;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #E0A86B;
+}
+
+/* Selection */
+::selection {
+  background-color: #E0A86B;
+  color: #060709;
+}
+
+/* Monospace telemetry styles */
+.telemetry-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Optical slit glow helper */
+.caustic-glow {
+  box-shadow: 0 0 35px -5px rgba(224, 168, 107, 0.22);
+}
+
+/* Draggable PiP simulated window */
+.pip-floating-window {
+  position: fixed;
+  z-index: 9999;
+  background: #0D0F14;
+  border: 0.5px solid #E0A86B;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 30px rgba(224, 168, 107, 0.15);
+  user-select: none;
+}
+
+@media (min-width: 768px) {
+  html { scroll-padding-top: 4.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* Trace panel text: crossfade in a single grid cell (no height change) */
+.trace-line {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(5px);
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.trace-line.is-on { opacity: 1; transform: none; }
+.trace-line.is-out { opacity: 0; transform: translateY(-5px); }
+
+/* Cross-reference highlight on project cards (classes, so it eases both ways) */
+.project-work-item { transition-property: border-color, background-color, transform, box-shadow, filter; }
+.project-work-item.trace-dim { filter: brightness(0.55) saturate(0.8); }
+.project-work-item.trace-hit,
+.project-work-item.trace-flash {
+  border-color: rgba(224, 168, 107, 0.85);
+  box-shadow: 0 0 36px -6px rgba(224, 168, 107, 0.28);
+}
+.project-work-item.trace-flash { box-shadow: 0 0 44px -4px rgba(224, 168, 107, 0.5); }

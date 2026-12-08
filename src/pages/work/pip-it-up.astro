@@ -1,0 +1,155 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SocialLinks from '../../components/SocialLinks.astro';
+import PipItUpDemo from '../../components/PipItUpDemo.tsx';
+import ProjectLinks from '../../components/ProjectLinks.astro';
+import ProjectVideo from '../../components/ProjectVideo.astro';
+import PipItUpWalkthrough from '../../components/walkthroughs/PipItUpWalkthrough.tsx';
+---
+
+<Layout 
+  title="Pip-It-Up (@pip-it-up/core) — Systems Case Study"
+  description="Case study: building @pip-it-up/core: a lightweight Document Picture-in-Picture library for React with MutationObserver stylesheet synchronization."
+>
+  <!-- Top navigation -->
+  <nav class="sticky top-0 z-40 bg-[#060709]/80 backdrop-blur-md border-b border-[#1B1E26] px-5 md:px-8 py-4 flex items-center justify-between text-xs font-mono">
+    <a 
+      href="/#project-card-pip-it-up" data-back-to-portfolio 
+      class="text-[#ECEFF4] hover:text-[#E0A86B] flex items-center space-x-2 transition-colors uppercase tracking-wider"
+    >
+      <span aria-hidden="true">←</span>
+      <span>BACK TO PORTFOLIO</span>
+    </a>
+    <div class="flex items-center gap-4">
+      <div class="hidden md:flex items-center space-x-3 text-[11px] text-[#6E717A]">
+        <span class="w-1.5 h-1.5 bg-[#34D399] shadow-[0_0_8px_#34D399]"></span>
+        <span>INDEX [ 01 ] // OPEN SOURCE</span>
+      </div>
+      <SocialLinks size="sm" />
+    </div>
+  </nav>
+
+  <main class="w-full min-w-0 max-w-4xl mx-auto px-5 py-12 md:py-20 font-sans space-y-16">
+    <!-- Header -->
+    <header class="space-y-4 border-b border-[#1B1E26] pb-10">
+      <div class="flex flex-wrap gap-2 font-mono text-[11px]">
+        <span class="px-2.5 py-0.5 bg-[#0D0F14] border border-[#1B1E26] text-[#E0A86B] uppercase tracking-wider">
+          OPEN SOURCE
+        </span>
+        <span class="px-2.5 py-0.5 bg-[#0D0F14] border border-[#1B1E26] text-[#598CAD] uppercase tracking-wider">
+          NPM LIBRARY
+        </span>
+        <span class="px-2.5 py-0.5 bg-[#0D0F14] border border-[#1B1E26] text-[#34D399] uppercase tracking-wider">
+          WEB LIBRARY
+        </span>
+      </div>
+
+      <h1 class="font-serif text-4xl sm:text-6xl font-normal text-[#ECEFF4] tracking-[-0.02em]">
+        Pip-It-Up <span class="font-mono text-sm sm:text-lg text-[#598CAD]">(@pip-it-up/core)</span>
+      </h1>
+
+      <p class="font-sans text-base sm:text-lg text-[#8E929E] leading-relaxed max-w-2xl font-light">
+        A zero-overhead utility to float arbitrary React components into native desktop Document Picture-in-Picture windows with persistent DOM state and automatic stylesheet synchronization.
+      </p>
+      <ProjectLinks name="Pip-It-Up" links={[
+        { kind: 'npm', label: '@pip-it-up/core', href: 'https://www.npmjs.com/package/@pip-it-up/core' },
+        { kind: 'npm', label: '@pip-it-up/react', href: 'https://www.npmjs.com/package/@pip-it-up/react' },
+        { kind: 'GitHub', label: 'Shakya47/pip-it-up', href: 'https://github.com/Shakya47/pip-it-up' },
+        { kind: 'Docs', label: 'pipitup.dev', href: 'https://pipitup.dev' },
+      ]} />
+    </header>
+
+    <!-- Product video (click to play: nothing heavy loads up front) -->
+    <section class="space-y-4" id="demo-video">
+      <div class="border-b border-[#1B1E26] pb-2 font-mono text-xs text-[#E0A86B] uppercase tracking-[0.15em] font-medium flex items-center space-x-2">
+        <span class="w-1.5 h-1.5 bg-[#E0A86B]"></span>
+        <span>Product Walkthrough</span>
+      </div>
+      <ProjectVideo src="/videos/pip-it-up-demo.mp4" poster="/videos/pip-it-up-poster.webp" title="Pip-It-Up" caption="Pip-It-Up in 55 seconds" credit="Music: Sascha Ende, ende.app (CC BY 4.0)" />
+    </section>
+
+    <!-- Context & High Level Problem -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+      <div class="md:col-span-2 space-y-4">
+        <h2 class="font-mono text-xs uppercase tracking-[0.15em] text-[#E0A86B] border-b border-[#1B1E26] pb-2 font-medium">
+          Origin &amp; Problem Statement
+        </h2>
+        <p class="text-sm text-[#8E929E] leading-relaxed font-light">
+          Historically, the HTML5 Picture-in-Picture specification was restricted strictly to <code class="font-mono text-xs text-[#ECEFF4]">&lt;video&gt;</code> elements. Engineers wanting floating interactive widgets (task lists, telemetry dashboards, note scratchpads) had to simulate floating div overlays trapped within the original viewport bounds.
+        </p>
+        <p class="text-sm text-[#8E929E] leading-relaxed font-light">
+          When Chromium shipped the Document Picture-in-Picture API, it unlocked arbitrary floating DOM windows. However, the raw browser API returns an empty <code class="font-mono text-xs text-[#ECEFF4]">Window</code> object devoid of stylesheets, fonts, CSS variables, and bound event scopes.
+        </p>
+        <p class="text-sm text-[#8E929E] leading-relaxed font-light">
+          I authored <strong class="text-[#ECEFF4]">pip-it-up</strong> to handle the heavy lifting: transparently mirroring live style rules, preserving React component state trees, and establishing bidirectional viewport synchronization.
+        </p>
+      </div>
+
+      <div class="reactive-surface p-6 border border-[#1B1E26] space-y-4 font-mono text-xs">
+        <h3 class="text-[#ECEFF4] text-[11px] uppercase tracking-wider border-b border-[#1B1E26] pb-2 font-medium">
+          Package &amp; Release
+        </h3>
+        <ul class="space-y-3 text-[11px]">
+          <li class="flex justify-between border-b border-[#1B1E26] pb-1.5">
+            <span class="text-[#6E717A]">Packages:</span>
+            <span class="text-[#ECEFF4]">@pip-it-up/core, /react</span>
+          </li>
+          <li class="flex justify-between border-b border-[#1B1E26] pb-1.5">
+            <span class="text-[#6E717A]">Downloads:</span>
+            <span class="text-[#34D399]">12,000+ Total</span>
+          </li>
+          <li class="flex justify-between border-b border-[#1B1E26] pb-1.5">
+            <span class="text-[#6E717A]">Main Stack:</span>
+            <span class="text-[#ECEFF4]">TS, React, ResizeObserver</span>
+          </li>
+          <li class="flex justify-between">
+            <span class="text-[#6E717A]">License:</span>
+            <span class="text-[#E0A86B]">MIT</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Embedded Live Interactive Sandbox -->
+    <section class="space-y-4">
+      <div class="border-b border-[#1B1E26] pb-2 font-mono text-xs text-[#E0A86B] uppercase tracking-[0.15em] font-medium flex items-center space-x-2">
+        <span class="w-1.5 h-1.5 bg-[#E0A86B]"></span>
+        <span>Interactive Artifact: Live Task Monitor Sandbox</span>
+      </div>
+      <PipItUpDemo client:only="react">
+        <div slot="fallback" class="reactive-surface mt-6 h-[660px] md:h-[617px] lg:h-[603px] border-hairline flex items-center justify-center font-mono text-[11px] text-[#6E717A]">Loading live monitor…</div>
+      </PipItUpDemo>
+    </section>
+
+    <!-- Architecture & Under the Hood -->
+    <section id="technical-deep-dive" class="space-y-6">
+      <h2 class="font-mono text-xs uppercase tracking-[0.15em] text-[#E0A86B] border-b border-[#1B1E26] pb-2 font-medium">
+        Technical Architecture &amp; Mechanics
+      </h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="reactive-surface p-6 border border-[#1B1E26] space-y-3">
+          <div class="text-xs font-mono text-[#598CAD] uppercase tracking-wider">
+            01 // MutationObserver Style Sync
+          </div>
+          <h4 class="font-serif text-xl font-normal text-[#ECEFF4]">Dynamic Stylesheet Cloning</h4>
+          <p class="text-xs text-[#8E929E] leading-relaxed font-light">
+            When CSS-in-JS libraries or Tailwind inject new style tags while the page is running, a <code class="font-mono text-[11px] text-[#ECEFF4]">MutationObserver</code> on the main document <code class="font-mono text-[11px] text-[#ECEFF4]">&lt;head&gt;</code> captures node insertions and immediately clones them into the PiP window's head, guaranteeing identical styling without manual imports.
+          </p>
+        </div>
+
+        <div class="reactive-surface p-6 border border-[#1B1E26] space-y-3">
+          <div class="text-xs font-mono text-[#598CAD] uppercase tracking-wider">
+            02 // Viewport Dimension Sync
+          </div>
+          <h4 class="font-serif text-xl font-normal text-[#ECEFF4]">ResizeObserver Bounds Snapping</h4>
+          <p class="text-xs text-[#8E929E] leading-relaxed font-light">
+            Uses <code class="font-mono text-[11px] text-[#ECEFF4]">ResizeObserver</code> to read initial component bounding boxes and request appropriate dimensions upon window spawn, ensuring the popout opens without unsightly layout shifting or scrollbars.
+          </p>
+        </div>
+      </div>
+
+      <PipItUpWalkthrough client:only="react" />
+    </section>
+  </main>
+</Layout>

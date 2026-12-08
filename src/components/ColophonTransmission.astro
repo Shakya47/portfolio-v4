@@ -1,0 +1,164 @@
+---
+import { personalInfo } from '../data/portfolio';
+import SocialLinks from './SocialLinks.astro';
+---
+
+<section 
+  id="contact" 
+  class="relative py-24 md:py-32 px-5 md:px-8 xl:px-12 max-w-7xl mx-auto w-full"
+  aria-label="Contact"
+>
+  <!-- Main Transmission Box -->
+  <div class="reactive-surface p-8 sm:p-14 lg:p-16 border border-[#1B1E26] relative text-center">
+    <!-- Screws -->
+    <div class="screw absolute top-4 left-4"></div>
+    <div class="screw absolute top-4 right-4"></div>
+    <div class="screw absolute bottom-4 left-4"></div>
+    <div class="screw absolute bottom-4 right-4"></div>
+
+    <div class="max-w-2xl mx-auto space-y-6">
+      <div class="inline-flex items-center space-x-2 font-mono text-base sm:text-lg uppercase tracking-[0.15em] text-[#E0A86B] font-medium">
+        <span class="w-1.5 h-1.5 bg-[#E0A86B]"></span>
+        <span>05 // CONTACT</span>
+      </div>
+
+      <h2 class="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-[-0.02em] text-[#ECEFF4] leading-tight">
+        Let's talk &amp; build together.
+      </h2>
+
+      <p class="font-sans text-sm sm:text-base text-[#8E929E] leading-relaxed font-light">
+        I'm open to software engineering roles, interesting projects, and conversations about open source or AI. If you'd like to work together, or just say hello, my inbox is open.
+      </p>
+
+      <!-- Action Buttons (44x44px minimum touch target) -->
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-center gap-4 font-mono text-xs">
+        <!-- Primary Action: Email link with warm-amber hover glow -->
+        <a 
+          href={`mailto:${personalInfo.emailPrimary}`}
+          class="w-full sm:w-auto px-8 py-4 bg-[#E0A86B] hover:bg-[#F6BB7D] text-[#060709] font-semibold uppercase tracking-wider transition-all duration-200 flex items-center justify-center space-x-2 min-h-[44px] shadow-[0_0_25px_rgba(224,168,107,0.22)]"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect width="20" height="16" x="2" y="4" rx="0"></rect>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+          </svg>
+          <span>EMAIL {personalInfo.emailPrimary}</span>
+        </a>
+
+        <!-- Secondary Action: Tactile Copy Address Button -->
+        <button 
+          id="copy-address-btn"
+          class="w-full sm:w-auto px-6 py-4 bg-[#060709] hover:bg-[#12141C] border border-[#1B1E26] hover:border-[#E0A86B]/60 text-[#ECEFF4] font-medium uppercase tracking-wider flex items-center justify-center space-x-2 transition-colors min-h-[44px] cursor-pointer"
+          data-address={personalInfo.emailPrimary}
+          aria-label="Copy email address to clipboard"
+        >
+          <svg id="copy-icon" class="w-4 h-4 text-[#598CAD]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect width="14" height="14" x="8" y="8" rx="0"></rect>
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+          </svg>
+          <span id="copy-btn-label">Copy Address</span>
+        </button>
+      </div>
+
+      <!-- Socials -->
+      <div class="pt-8 mt-8 border-t border-[#1B1E26] flex flex-col items-center gap-4">
+        <SocialLinks class="justify-center" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="mt-16 pt-8 border-t border-[#1B1E26] flex flex-col md:flex-row items-center justify-between gap-6 font-mono text-xs text-[#6E717A]">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-center sm:text-left">
+      <span class="text-[#ECEFF4] font-medium tracking-wider">SAURABH SHAKYA</span>
+      <span class="text-[#1B1E26] hidden sm:inline">/</span>
+      <span>{personalInfo.copyright}</span>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+      <a
+        href={personalInfo.resume}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-[11px] uppercase tracking-wider hover:text-[#E0A86B] transition-colors focus-visible:outline-none min-h-[44px] flex items-center"
+      >
+        Resume ↗
+      </a>
+      <a
+        href="#hero"
+        class="text-[11px] uppercase tracking-wider text-[#ECEFF4] hover:text-[#E0A86B] transition-colors flex items-center space-x-1 min-h-[44px]"
+        aria-label="Scroll back to top"
+      >
+        <span>TOP</span>
+        <span aria-hidden="true">↑</span>
+      </a>
+    </div>
+  </footer>
+</section>
+
+<!-- Floating Toast for Copy Confirmation -->
+<div 
+  id="copy-toast" 
+  class="fixed bottom-6 left-6 z-50 bg-[#0D0F14] border border-[#E0A86B] text-[#ECEFF4] px-4 py-3 font-mono text-xs shadow-2xl flex items-center space-x-2.5 translate-y-20 opacity-0 transition-all duration-300 pointer-events-none"
+  role="status"
+  aria-live="polite"
+>
+  <span class="w-1.5 h-1.5 bg-[#34D399] shadow-[0_0_8px_#34D399]"></span>
+  <span id="copy-toast-msg">Copied to clipboard.</span>
+</div>
+
+<script>
+  function init() {
+    // Copy Address Button with 2-second visual confirmation state
+    const btn = document.getElementById('copy-address-btn');
+    const label = document.getElementById('copy-btn-label');
+    const toast = document.getElementById('copy-toast');
+    const toastMsg = document.getElementById('copy-toast-msg');
+
+    let toastTimer: any = null;
+    let btnTimer: any = null;
+
+    if (btn && btn.dataset.bound) return;
+    if (btn) btn.dataset.bound = '1';
+
+    btn?.addEventListener('click', async () => {
+      const address = btn.getAttribute('data-address') || 'hello@saurabhshakya.dev';
+      try {
+        await navigator.clipboard.writeText(address);
+
+        if (label) {
+          label.textContent = 'COPIED TO CLIPBOARD';
+          btn.classList.add('border-[#34D399]', 'text-[#34D399]');
+          clearTimeout(btnTimer);
+          btnTimer = setTimeout(() => {
+            label.textContent = 'Copy Address';
+            btn.classList.remove('border-[#34D399]', 'text-[#34D399]');
+          }, 2000);
+        }
+
+        if (toast && toastMsg) {
+          toastMsg.textContent = `${address} copied to clipboard.`;
+          toast.classList.remove('translate-y-20', 'opacity-0');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            toast.classList.add('translate-y-20', 'opacity-0');
+          }, 2500);
+        }
+      } catch (err) {
+        // Fallback
+        const textarea = document.createElement('textarea');
+        textarea.value = address;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+
+        if (label) {
+          label.textContent = 'COPIED TO CLIPBOARD';
+          setTimeout(() => { label.textContent = 'Copy Address'; }, 2000);
+        }
+      }
+    });
+  }
+  document.addEventListener('astro:page-load', init);
+  init();
+</script>

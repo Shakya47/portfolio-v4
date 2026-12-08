@@ -1,0 +1,139 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SocialLinks from '../../components/SocialLinks.astro';
+import LenderPriceWalkthrough from '../../components/walkthroughs/LenderPriceWalkthrough.tsx';
+---
+
+<Layout 
+  title="Lender Price PPE — Mortgage Pricing Engine Optimization" 
+  description="How Saurabh Shakya optimized Lender Price's mortgage Product & Pricing Engine (PPE), reducing turnaround latency by 89% and implementing O(1) fractional indexing."
+>
+  <!-- Nav -->
+  <nav class="sticky top-0 z-40 bg-[#060709]/80 backdrop-blur-md border-b border-[#1B1E26] px-5 md:px-8 py-4 flex items-center justify-between text-xs font-mono">
+    <a 
+      href="/#project-card-lender-price" data-back-to-portfolio 
+      class="text-[#ECEFF4] hover:text-[#E0A86B] flex items-center space-x-2 transition-colors uppercase tracking-wider"
+    >
+      <span aria-hidden="true">←</span>
+      <span>BACK TO PORTFOLIO</span>
+    </a>
+    <div class="flex items-center gap-4">
+      <div class="hidden md:flex items-center space-x-3 text-[11px] text-[#6E717A]">
+        <span class="w-1.5 h-1.5 bg-[#34D399] shadow-[0_0_8px_#34D399]"></span>
+        <span>INDEX [ 04 ] // PROFESSIONAL</span>
+      </div>
+      <SocialLinks size="sm" />
+    </div>
+  </nav>
+
+  <main class="w-full min-w-0 max-w-4xl mx-auto px-5 py-12 md:py-20 font-sans space-y-16">
+    <!-- Header -->
+    <header class="space-y-4 border-b border-[#1B1E26] pb-10">
+      <div class="flex flex-wrap gap-2 font-mono text-[11px]">
+        <span class="px-2.5 py-0.5 bg-[#0D0F14] border border-[#1B1E26] text-[#E0A86B] uppercase tracking-wider">
+          FINTECH
+        </span>
+        <span class="px-2.5 py-0.5 bg-[#0D0F14] border border-[#1B1E26] text-[#598CAD] uppercase tracking-wider">
+          ANGULAR ONPUSH
+        </span>
+        <span class="px-2.5 py-0.5 bg-[#0D0F14] border border-[#1B1E26] text-[#34D399] uppercase tracking-wider">
+          KOTLIN / SPRING BOOT
+        </span>
+      </div>
+
+      <h1 class="font-serif text-4xl sm:text-6xl font-normal text-[#ECEFF4] tracking-[-0.02em]">
+        Lender Price PPE
+      </h1>
+
+      <p class="font-sans text-base sm:text-lg text-[#8E929E] leading-relaxed max-w-2xl font-light">
+        Reworking loan pricing evaluation pipelines across Angular and Kotlin for enterprise institutions such as JPMorgan Chase, reducing computation wait times from 9 minutes to under 1 minute.
+      </p>
+    </header>
+
+    <!-- Context & High Level Problem -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+      <div class="md:col-span-2 space-y-4">
+        <h2 class="font-mono text-xs uppercase tracking-[0.15em] text-[#E0A86B] border-b border-[#1B1E26] pb-2 font-medium">
+          Context &amp; Challenge
+        </h2>
+        <p class="text-sm text-[#8E929E] leading-relaxed font-light">
+          Lender Price powers mortgage product and pricing engines (PPE) that loan officers use to evaluate credit tiers, eligibility criteria, and secondary market margins in real time.
+        </p>
+        <p class="text-sm text-[#8E929E] leading-relaxed font-light">
+          The system encountered severe performance degradation: complex pricing searches triggered up to 13,000 pricing rules, generating a 240MB JSON payload that took up to 9 minutes to process. Client browser tabs would lock up entirely, halting loan officer workflows.
+        </p>
+      </div>
+
+      <div class="reactive-surface p-6 border border-[#1B1E26] space-y-4 font-mono text-xs">
+        <h3 class="text-[#ECEFF4] text-[11px] uppercase tracking-wider border-b border-[#1B1E26] pb-2 font-medium">
+          Key Performance Impact
+        </h3>
+        <ul class="space-y-3 text-[11px]">
+          <li class="flex justify-between border-b border-[#1B1E26] pb-1.5">
+            <span class="text-[#6E717A]">Evaluation Latency:</span>
+            <span class="text-[#34D399] font-medium">9m → &lt;1m (89% cut)</span>
+          </li>
+          <li class="flex justify-between border-b border-[#1B1E26] pb-1.5">
+            <span class="text-[#6E717A]">Payload Volume:</span>
+            <span class="text-[#34D399] font-medium">240MB → ~3MB</span>
+          </li>
+          <li class="flex justify-between border-b border-[#1B1E26] pb-1.5">
+            <span class="text-[#6E717A]">Bundle Size:</span>
+            <span class="text-[#E0A86B] font-medium">-48% peak reduction</span>
+          </li>
+          <li class="flex justify-between">
+            <span class="text-[#6E717A]">Row Reordering:</span>
+            <span class="text-[#ECEFF4] font-medium">O(1) Fractional Index</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- STAR Architectural Deep Dive -->
+    <section class="space-y-6">
+      <h2 class="font-mono text-xs uppercase tracking-[0.15em] text-[#E0A86B] border-b border-[#1B1E26] pb-2 font-medium">
+        STAR Architectural Breakdown
+      </h2>
+
+      <div class="space-y-4">
+        <div class="reactive-surface p-6 border border-[#1B1E26] space-y-2">
+          <div class="text-xs font-mono text-[#598CAD] uppercase tracking-wider">01 // SITUATION</div>
+          <p class="text-xs sm:text-sm text-[#8E929E] leading-relaxed font-light">
+            Traditional pagination was unfeasible because loan officers required cross-filtering, sorting, and side-by-side margin comparisons across the complete rule dataset. Dumping 13,000 raw unindexed records exhausted client V8 heap memory.
+          </p>
+        </div>
+
+        <div class="reactive-surface p-6 border border-[#1B1E26] space-y-2">
+          <div class="text-xs font-mono text-[#598CAD] uppercase tracking-wider">02 // TASK</div>
+          <p class="text-xs sm:text-sm text-[#8E929E] leading-relaxed font-light">
+            Rework the data pipeline end-to-end: consolidate rule evaluations on the Kotlin backend, deliver lean structured trees, and leverage Angular's OnPush change detection to keep DOM updates minimal.
+          </p>
+        </div>
+
+        <div class="reactive-surface p-6 border border-[#1B1E26] space-y-2">
+          <div class="text-xs font-mono text-[#598CAD] uppercase tracking-wider">03 // ACTION</div>
+          <p class="text-xs sm:text-sm text-[#8E929E] leading-relaxed font-light">
+            1. <strong class="text-[#ECEFF4]">Server-Side Bucketing:</strong> Grouped matching rates on the Kotlin/Spring service into structured tiers before dispatching to the client, shrinking network transfer from 240MB to ~3MB.<br />
+            2. <strong class="text-[#ECEFF4]">Angular OnPush &amp; TrackBy:</strong> Decoupled component change detection, preventing full-tree DOM recalculations during grid updates.<br />
+            3. <strong class="text-[#ECEFF4]">Fractional Indexing:</strong> Implemented midpoint key assignment for rule drag-and-drop ordering, allowing single-row updates rather than expensive table-wide index shifts.
+          </p>
+        </div>
+
+        <div class="reactive-surface p-6 border border-[#1B1E26] space-y-2">
+          <div class="text-xs font-mono text-[#34D399] uppercase tracking-wider">04 // RESULT</div>
+          <p class="text-xs sm:text-sm text-[#8E929E] leading-relaxed font-light">
+            Turnaround times dropped from 9 minutes to under 1 minute. Table rendering latency dropped by 35%, and table row reordering transitioned to zero-lock O(1) mutations.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Unfold-MDX Walkthrough -->
+    <section class="space-y-4">
+      <h2 class="font-mono text-xs uppercase tracking-[0.15em] text-[#E0A86B] border-b border-[#1B1E26] pb-2 font-medium">
+        Step-by-Step Pipeline &amp; Indexing Walkthrough
+      </h2>
+      <LenderPriceWalkthrough client:only="react" />
+    </section>
+  </main>
+</Layout>

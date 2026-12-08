@@ -1,0 +1,234 @@
+---
+import SocialLinks from './SocialLinks.astro';
+---
+
+<header
+  id="site-header"
+  class="fixed top-0 inset-x-0 z-50 border-b border-[#1B1E26] bg-[#060709]/75 backdrop-blur-md select-none"
+>
+  <div class="relative max-w-7xl mx-auto px-5 md:px-8 xl:px-12 py-2 md:py-0 md:h-16 flex flex-wrap md:flex-nowrap items-center justify-between gap-x-4 gap-y-1">
+    <a
+      href="#hero"
+      class="text-[#ECEFF4] font-mono text-xs font-medium tracking-[0.25em] uppercase hover:text-[#E0A86B] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E0A86B] min-h-[44px] flex items-center"
+      aria-label="Saurabh Shakya, back to top"
+    >
+      Saurabh Shakya
+    </a>
+
+    <!-- Section links: second row on phones, centered on desktop -->
+    <nav
+      id="waypoints-track"
+      aria-label="Page sections"
+      class="relative order-3 md:order-none w-full md:w-auto flex items-center justify-center font-mono text-[11px] tracking-wider"
+    >
+      <span id="waypoint-pill" aria-hidden="true" class="absolute top-1 bottom-1 left-0 w-0 bg-[#12141C] shadow-[inset_0_0_8px_rgba(224,168,107,0.15)] pointer-events-none opacity-0" style="transition: transform 600ms cubic-bezier(0.16,1,0.3,1), width 600ms cubic-bezier(0.16,1,0.3,1), opacity 300ms ease;"></span>
+    <!-- Waypoint 00 -->
+    <a 
+      href="#hero" 
+      class="waypoint-link relative flex items-center space-x-1.5 px-2.5 sm:px-3 py-2 text-[#8E929E] hover:text-[#ECEFF4] hover:bg-[#12141C] transition-colors duration-500 min-h-[44px] min-w-[44px] justify-center focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E0A86B]"
+      data-target="hero"
+      title="Jump to Hero [Key: 1]"
+    >
+      <span class="waypoint-indicator w-1.5 h-1.5 bg-transparent border border-[#6E717A] transition-all"></span>
+      <span class="font-medium text-[#6E717A] text-[10px]">01</span>
+      <span>HERO</span>
+    </a>
+
+    <span class="text-[#1B1E26] select-none">|</span>
+
+    <!-- Waypoint 01 -->
+    <a 
+      href="#projects" 
+      class="waypoint-link relative flex items-center space-x-1.5 px-2.5 sm:px-3 py-2 text-[#8E929E] hover:text-[#ECEFF4] hover:bg-[#12141C] transition-colors duration-500 min-h-[44px] min-w-[44px] justify-center focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E0A86B]"
+      data-target="projects"
+      title="Jump to Selected Works [Key: 2]"
+    >
+      <span class="waypoint-indicator w-1.5 h-1.5 bg-transparent border border-[#6E717A] transition-all"></span>
+      <span class="font-medium text-[#6E717A] text-[10px]">02</span>
+      <span>WORKS</span>
+    </a>
+
+    <span class="text-[#1B1E26] select-none">|</span>
+
+    <!-- Waypoint 02: Writing -->
+    <a 
+      href="#writing" 
+      class="waypoint-link relative flex items-center space-x-1.5 px-2.5 sm:px-3 py-2 text-[#8E929E] hover:text-[#ECEFF4] hover:bg-[#12141C] transition-colors duration-500 min-h-[44px] min-w-[44px] justify-center focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E0A86B]"
+      data-target="writing"
+      title="Jump to Writing & Articles [Key: 3]"
+    >
+      <span class="waypoint-indicator w-1.5 h-1.5 bg-transparent border border-[#6E717A] transition-all"></span>
+      <span class="font-medium text-[#6E717A] text-[10px]">03</span>
+      <span>WRITING</span>
+    </a>
+
+    <span class="text-[#1B1E26] select-none">|</span>
+
+    <!-- Waypoint 03: Experience -->
+    <a 
+      href="#matrix" 
+      class="waypoint-link relative flex items-center space-x-1.5 px-2.5 sm:px-3 py-2 text-[#8E929E] hover:text-[#ECEFF4] hover:bg-[#12141C] transition-colors duration-500 min-h-[44px] min-w-[44px] justify-center focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E0A86B]"
+      data-target="matrix"
+      title="Jump to Experience [Key: 4]"
+    >
+      <span class="waypoint-indicator w-1.5 h-1.5 bg-transparent border border-[#6E717A] transition-all"></span>
+      <span class="font-medium text-[#6E717A] text-[10px]">04</span>
+      <span>EXPERIENCE</span>
+    </a>
+
+    <span class="text-[#1B1E26] select-none">|</span>
+
+    <!-- Waypoint 04: Contact -->
+    <a 
+      href="#contact" 
+      class="waypoint-link relative flex items-center space-x-1.5 px-2.5 sm:px-3 py-2 text-[#8E929E] hover:text-[#ECEFF4] hover:bg-[#12141C] transition-colors duration-500 min-h-[44px] min-w-[44px] justify-center focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E0A86B]"
+      data-target="contact"
+      title="Jump to Contact [Key: 5]"
+    >
+      <span class="waypoint-indicator w-1.5 h-1.5 bg-transparent border border-[#6E717A] transition-all"></span>
+      <span class="font-medium text-[#6E717A] text-[10px]">05</span>
+      <span>CONTACT</span>
+    </a>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <span class="hidden lg:inline font-mono text-[10px] text-[#E0A86B] font-semibold tabular-nums w-8 text-right" title="Page scroll progress"><span id="dock-scroll-percent">00%</span></span>
+      <SocialLinks size="sm" />
+    </div>
+
+    <!-- Scroll progress hairline along the header's bottom edge -->
+    <span aria-hidden="true" class="absolute left-0 right-0 bottom-[-1px] h-px pointer-events-none">
+      <span id="dock-progress" class="block h-full w-full origin-left bg-gradient-to-r from-[#E0A86B] to-[#598CAD]" style="transform: scaleX(0); transition: transform 120ms linear;"></span>
+    </span>
+  </div>
+</header>
+
+<script>
+  let cleanupWaypoints: (() => void) | null = null;
+
+  function initWaypoints() {
+    const links = document.querySelectorAll<HTMLAnchorElement>('.waypoint-link');
+    if (!links.length || links[0].dataset.bound) return; // already wired for this DOM
+    links.forEach(l => { l.dataset.bound = '1'; });
+    cleanupWaypoints?.();
+    const sections = ['hero', 'projects', 'writing', 'matrix', 'contact'];
+    const sectionEls = sections.map(id => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+
+    if (!links.length || !sectionEls.length) return;
+
+    const pill = document.getElementById('waypoint-pill') as HTMLElement | null;
+    const pctEl = document.getElementById('dock-scroll-percent');
+    const barEl = document.getElementById('dock-progress') as HTMLElement | null;
+    let activeId = 'hero';
+
+    function movePill() {
+      const link = Array.from(links).find(l => l.getAttribute('data-target') === activeId);
+      if (!link || !pill) return;
+      pill.style.width = link.offsetWidth + 'px';
+      pill.style.transform = `translateX(${link.offsetLeft}px)`;
+      pill.style.opacity = '1';
+    }
+
+    function setActive(targetId: string) {
+      activeId = targetId;
+      links.forEach(link => {
+        const isActive = link.getAttribute('data-target') === targetId;
+        const indicator = link.querySelector('.waypoint-indicator') as HTMLElement | null;
+        const numSpan = link.querySelector('span:nth-child(2)') as HTMLElement | null;
+        link.classList.toggle('text-[#ECEFF4]', isActive);
+        link.classList.toggle('text-[#8E929E]', !isActive);
+        if (indicator) {
+          indicator.className = 'waypoint-indicator w-1.5 h-1.5 transition-all duration-500 ' + (isActive
+            ? 'bg-[#34D399] border border-[#34D399] shadow-[0_0_6px_#34D399]'
+            : 'bg-transparent border border-[#6E717A]');
+        }
+        if (numSpan) {
+          numSpan.className = 'text-[10px] transition-colors duration-500 ' + (isActive ? 'font-semibold text-[#E0A86B]' : 'font-medium text-[#6E717A]');
+        }
+      });
+      movePill();
+    }
+
+    function updateProgress() {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      if (pctEl) pctEl.textContent = String(Math.round(p * 100)).padStart(2, '0') + '%';
+      if (barEl) barEl.style.transform = `scaleX(${p})`;
+    }
+    const onResize = () => { movePill(); updateProgress(); };
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
+    updateProgress();
+
+    // Set initial
+    setActive('hero');
+    // Keep the pill aligned if fonts or layout change after first paint
+    document.fonts?.ready.then(movePill);
+    const track = document.getElementById('waypoints-track');
+    if (track && typeof ResizeObserver !== 'undefined') new ResizeObserver(movePill).observe(track);
+
+    // Intersection observer for section tracking
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          setActive(entry.target.id);
+        }
+      });
+    }, {
+      rootMargin: '-30% 0px -50% 0px',
+      threshold: 0
+    });
+
+    sectionEls.forEach(el => observer.observe(el));
+
+    // Smooth scroll jump on click
+    links.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const targetId = link.getAttribute('data-target');
+        if (!targetId) return;
+        const targetEl = document.getElementById(targetId);
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: 'smooth' });
+          history.pushState(null, '', `#${targetId}`);
+        }
+      });
+    });
+
+    // Keyboard navigation: keys 1, 2, 3, 4
+    function handleKeyDown(e: KeyboardEvent) {
+      // Don't intercept if user is typing in form inputs
+      if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return; // keep browser shortcuts like Cmd+1 working
+
+      const keyMap: Record<string, string> = {
+        '1': 'hero',
+        '2': 'projects',
+        '3': 'writing',
+        '4': 'matrix',
+        '5': 'contact'
+      };
+
+      if (keyMap[e.key]) {
+        const el = document.getElementById(keyMap[e.key]);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown);
+    cleanupWaypoints = () => {
+      window.removeEventListener('scroll', updateProgress);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('keydown', handleKeyDown);
+      observer.disconnect();
+    };
+  }
+
+  document.addEventListener('astro:before-swap', () => { cleanupWaypoints?.(); cleanupWaypoints = null; });
+  document.addEventListener('astro:page-load', initWaypoints);
+  if (document.readyState === 'complete' || document.readyState === 'interactive') {
+    initWaypoints();
+  } else {
+    document.addEventListener('DOMContentLoaded', initWaypoints);
+  }
+</script>

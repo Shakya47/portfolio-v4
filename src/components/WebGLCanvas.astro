@@ -1,0 +1,463 @@
+---
+// WebGL Persistent Optical Canvas with James Turrell caustics and interactive gravitational lensing
+---
+
+<!-- height:100lvh = the tallest viewport, so the mobile URL bar collapsing never resizes this layer -->
+<div class="fixed top-0 left-0 w-full pointer-events-none z-0" style="height:100lvh" aria-hidden="true" transition:persist>
+  <canvas id="optical-canvas" class="w-full h-full block"></canvas>
+</div>
+
+<script>
+  (function () {
+    const canvas = document.getElementById('optical-canvas') as HTMLCanvasElement | null;
+    if (!canvas) return;
+
+    const gl = canvas.getContext('webgl', { 
+      alpha: false, 
+      antialias: false, 
+      powerPreference: 'high-performance' 
+    }) || canvas.getContext('experimental-webgl');
+
+    if (!gl) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth < 768;
+    const targetFps = isMobile ? 30 : 60;
+    const frameInterval = 1000 / targetFps;
+
+    function getDpr() {
+      return Math.min(window.devicePixelRatio || 1, 2.0);
+    }
+
+    function syncSize() {
+      if (!canvas) return;
+      const dpr = getDpr();
+      const w = Math.floor((canvas.clientWidth || window.innerWidth) * dpr);
+      const h = Math.floor((canvas.clientHeight || window.innerHeight) * dpr);
+      // Ignore small height-only changes (mobile URL bar): resizing clears the
+      // framebuffer and rescales the whole shader, which reads as a jump.
+      const widthChanged = canvas.width !== w;
+      const bigHeightChange = Math.abs(canvas.height - h) > Math.max(120, canvas.height * 0.15);
+      if (canvas.width === 0 || widthChanged || bigHeightChange) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+    }
+
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(syncSize).observe(canvas);
+    }
+    window.addEventListener('resize', syncSize, { passive: true });
+    syncSize();
+
+    const vs = `
+      attribute vec2 a_position;
+      varying vec2 v_texCoord;
+      void main() {
+        v_texCoord = a_position * 0.5 + 0.5;
+        gl_Position = vec4(a_position, 0.0, 1.0);
+      }
+    `;
+
+    const fs = `
+      precision highp float;
+      uniform float u_time;
+      uniform vec2 u_resolution;
+      uniform vec2 u_mouse;
+      uniform float u_scroll;
+      uniform float u_scroll_velocity;
+
+      vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+      vec2 mod289(vec2 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+      vec3 permute(vec3 x) { return mod289(((x * 34.0) + 1.0) * x); }
+
+      float snoise(vec2 v) {
+        const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
+        vec2 i  = floor(v + dot(v, C.yy));
+        vec2 x0 = v - i + dot(i, C.xx);
+        vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+        vec4 x12 = x0.xyxy + C.xxzz;
+        x12.xy -= i1;
+        i = mod289(i);
+        vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
+        vec3 m = max(0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.0);
+        m = m * m; m = m * m;
+        vec3 x = 2.0 * fract(p * C.www) - 1.0;
+        vec3 h = abs(x) - 0.5;
+        vec3 ox = floor(x + 0.5);
+        vec3 a0 = x - ox;
+        m *= 1.79284291400159 - 0.85373472095314 * (a0 * a0 + h * h);
+        vec3 g;
+        g.x  = a0.x * x0.x + h.x * x0.y;
+        g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+        return 130.0 * dot(m, g);
+      }
+
+
+      #define TRAIL_N 20
+      uniform vec3 u_trail[TRAIL_N]; // xy = wake point (p-space), z = envelope strength
+      uniform float u_dpr;
+      uniform float u_presence; // 0 = no pointer/finger, 1 = active; eases in/out
+
+      vec2 hash2(vec2 p) {
+        p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+        return fract(sin(p) * 43758.5453123);
+      }
+
+      // Particles live on a FIXED lattice. All motion comes from displacing the
+      // sample point with a smooth, low-gradient vector field, so every particle
+      // glides continuously (no lattice re-hashing, no teleporting).
+      float fluidParticleField(vec2 st, float time, float sharpness, float minPresence, out float outCore) {
+        vec2 i = floor(st);
+        vec2 f = fract(st);
+        float totalGlow = 0.0;
+        float totalCore = 0.0;
+
+        for (int y = 0; y < 3; y++) {
+          for (int x = 0; x < 3; x++) {
+            vec2 neighbor = vec2(float(x - 1), float(y - 1));
+            vec2 rnd = hash2(i + neighbor);
+            float presence = step(minPresence, rnd.y);
+            vec2 pos = neighbor + (rnd * 0.76 + 0.12) - f;
+            float d2 = dot(pos, pos);
+            float breathe = 0.65 + 0.35 * sin(time * 0.6 + rnd.x * 6.2831);
+            totalCore += exp(-d2 * sharpness * 3.0) * breathe * presence;
+            totalGlow += exp(-d2 * sharpness) * breathe * presence;
+          }
+        }
+        outCore = totalCore;
+        return totalGlow;
+      }
+
+      // Divergence-free flow (curl of a scalar noise potential): it carries particles
+      // along without squeezing them together or pulling them apart => no clumping.
+      vec2 curlNoise(vec2 q) {
+        const float e = 0.02;
+        float n0 = snoise(q);
+        float nx = snoise(q + vec2(e, 0.0));
+        float ny = snoise(q + vec2(0.0, e));
+        return vec2(ny - n0, -(nx - n0)) / e;
+      }
+
+      // Cursor wake: each trail stamp parts the fluid outward and curls it.
+      // Stamps ease in and out in JS, so the wake swells and relaxes like liquid.
+      vec2 wakeField(vec2 p) {
+        vec2 w = vec2(0.0);
+        for (int i = 0; i < TRAIL_N; i++) {
+          vec3 tr = u_trail[i];
+          vec2 rel = p - tr.xy;
+          float g = exp(-dot(rel, rel) * 2.2) * tr.z;
+          w += (rel * 0.015 + vec2(-rel.y, rel.x) * 0.035) * g;
+        }
+        return w;
+      }
+
+      // Particle radius in device pixels, floored at ~1px: anything narrower than a pixel
+      // flickers as it moves (aliasing). The brightness is scaled down by the same ratio so
+      // the dust stays fine instead of getting bigger and brighter.
+      float partRadiusPx(float cssPx) { return max(cssPx * u_dpr, 2.1); }
+      float partComp(float cssPx) { return pow(clamp(cssPx * u_dpr / partRadiusPx(cssPx), 0.0, 1.0), 1.6); }
+
+      // 1/e radius of a particle expressed in lattice cells
+      float sharpFor(float cssPx, float cellsAcross, float minRes) {
+        float rc = partRadiusPx(cssPx) * 2.0 * cellsAcross / minRes;
+        return 1.0 / (rc * rc);
+      }
+
+      void main() {
+        float minRes = min(u_resolution.x, u_resolution.y);
+        vec2 normMouse = u_mouse / u_resolution.xy;
+        vec2 uv = (gl_FragCoord.xy - 0.5 * u_resolution.xy) / minRes;
+        vec2 m = (normMouse - 0.5);
+        vec2 mUV = (u_mouse - 0.5 * u_resolution.xy) / minRes; // true cursor in uv space
+
+        float t = u_time * 0.15 + u_scroll * 0.35;
+
+        // Cursor lens, centred on the real cursor. Singularity-free direction.
+        vec2 toM = uv - mUV;
+        float distToMouse = length(toM);
+        float mouseWave = smoothstep(0.75, 0.0, distToMouse) * 0.32 * u_presence;
+        vec2 refractedUV = uv + (toM / (distToMouse + 0.08)) * mouseWave * 0.07;
+
+        // The gold lives INSIDE the fluid: it is carried by the curl of the very same noise
+        // field (same scale, same time drift) that forms the background caustics, so the
+        // flecks circulate around the caustic blobs instead of moving on their own.
+        vec2 p0 = refractedUV * 2.0;
+        vec2 pq = uv * 2.0; // particles ignore the lens: only the calm wake moves them
+        vec2 drift = curlNoise(pq + vec2(t * 0.22, -t * 0.16)) * 0.02;
+        vec2 wake = wakeField(pq);
+
+        // Background caustics are stirred by the same wake, so everything mixes together.
+        vec2 p = p0 - wake * 0.6;
+
+        vec2 flow1 = p + vec2(t * 0.22, -t * 0.16) + m * 0.2;
+        float n1 = snoise(flow1);
+
+        vec2 flow2 = p * 1.6 - vec2(-t * 0.18, t * 0.25) + vec2(n1 * 0.7);
+        float n2 = snoise(flow2);
+
+        vec2 flow3 = p * 3.2 + vec2(n2 * 0.5) + vec2(t * 0.10);
+        float n3 = snoise(flow3);
+
+        float beamCompression = mix(1.0, 0.60, clamp(u_scroll * 2.0, 0.0, 1.0));
+        float horizon = abs(refractedUV.y - sin(refractedUV.x * 2.2 + t * 0.4) * 0.06 - (n1 * 0.05)) * (1.0 / beamCompression);
+        float slitGlow = (0.012 * beamCompression) / (horizon + 0.015);
+
+        float causticField = pow(abs(n2 * 0.6 + n3 * 0.4), 2.2);
+
+        vec3 obsidian = vec3(0.024, 0.027, 0.035);
+        vec3 deepAtmosphere = vec3(0.040, 0.048, 0.075);
+        vec3 warmAmber = vec3(0.878, 0.659, 0.420);
+        vec3 spectralCyan = vec3(0.349, 0.549, 0.678);
+        vec3 phosphorEmerald = vec3(0.204, 0.827, 0.600);
+
+        vec3 col = mix(obsidian, deepAtmosphere, smoothstep(-0.8, 0.8, uv.y + n1 * 0.25));
+        col += warmAmber * slitGlow * (0.85 + mouseWave * 0.45);
+        col += spectralCyan * (causticField * 0.65 + slitGlow * 0.25);
+        col += phosphorEmerald * smoothstep(0.72, 0.98, n3) * 0.12;
+
+        // ---- Gold flecks: two fine lattices carried by the caustic current + cursor wake ----
+        vec2 q1 = pq + drift * 1.00 - wake * 1.00;
+        vec2 q2 = pq + drift * 0.80 - wake * 0.85;
+
+        const mat2 rot1 = mat2(0.80, -0.60, 0.60, 0.80);
+        const mat2 rot2 = mat2(0.60, 0.80, -0.80, 0.60);
+
+        vec2 st1 = (rot1 * q1) * 170.0;
+        vec2 st2 = (rot2 * q2) * 110.0 + vec2(13.7, 4.1);
+
+        float core1 = 0.0, core2 = 0.0;
+        float glow1 = fluidParticleField(st1, u_time, sharpFor(0.56, 170.0, minRes), 0.84, core1);
+        float glow2 = fluidParticleField(st2, u_time, sharpFor(0.70, 110.0, minRes), 0.88, core2);
+        float c1 = partComp(0.56);
+        float c2 = partComp(0.70);
+
+        vec3 goldDiamond   = vec3(1.00, 0.98, 0.92);
+        vec3 goldImperial  = vec3(0.98, 0.80, 0.40);
+        vec3 goldAmberWarm = vec3(0.90, 0.65, 0.28);
+        vec3 spectralMote  = vec3(0.48, 0.72, 0.88);
+
+        float fluidLuminance = causticField * 1.4 + slitGlow * 1.8;
+        float ambientDepth = smoothstep(-0.8, 0.8, uv.y + n1 * 0.3);
+
+        vec3 goldLight = vec3(0.0);
+        goldLight += (mix(goldAmberWarm, goldImperial, ambientDepth) * (glow1 * 0.11) + mix(goldImperial, goldDiamond, 0.45) * (core1 * 0.55)) * c1;
+        goldLight += (mix(goldImperial, spectralMote, smoothstep(0.3, 0.8, n3) * 0.35) * (glow2 * 0.13) + mix(goldImperial, goldDiamond, 0.5) * (core2 * 0.62)) * c2;
+
+        // Wake brightens the gold a touch, like light catching a disturbed surface.
+        float wakeGlint = clamp(length(wake) * 6.0, 0.0, 1.0);
+        goldLight *= (0.75 + fluidLuminance * 0.75 + mouseWave * 0.40 + wakeGlint * 0.35);
+
+        col += goldLight;
+
+        float vig = smoothstep(1.45, 0.35, length(uv));
+        col *= vig;
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `;
+
+    function compile(type: number, src: string) {
+      if (!gl) return null;
+      const s = gl.createShader(type);
+      if (!s) return null;
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+        console.warn('[optical-canvas] shader compile error:', gl.getShaderInfoLog(s));
+      }
+      return s;
+    }
+
+    const vShader = compile(gl.VERTEX_SHADER, vs);
+    const fShader = compile(gl.FRAGMENT_SHADER, fs);
+    if (!vShader || !fShader) return;
+
+    const prog = gl.createProgram();
+    if (!prog) return;
+    gl.attachShader(prog, vShader);
+    gl.attachShader(prog, fShader);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      console.warn('[optical-canvas] shader link error:', gl.getProgramInfoLog(prog));
+    }
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+    const pos = gl.getAttribLocation(prog, 'a_position');
+    gl.enableVertexAttribArray(pos);
+    gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+
+
+    const uTime = gl.getUniformLocation(prog, 'u_time');
+    const uRes = gl.getUniformLocation(prog, 'u_resolution');
+    const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+    const uScroll = gl.getUniformLocation(prog, 'u_scroll');
+    const uScrollVelocity = gl.getUniformLocation(prog, 'u_scroll_velocity');
+    const uDpr = gl.getUniformLocation(prog, 'u_dpr');
+    const uPresence = gl.getUniformLocation(prog, 'u_presence');
+    const uTrail = gl.getUniformLocation(prog, 'u_trail[0]');
+
+    // Frame-rate independent smoothing: 1 - e^(-dt/tau)
+    const ease = (dt: number, tau: number) => 1 - Math.exp(-dt / tau);
+
+    const dpr0 = getDpr();
+    const target = { x: (window.innerWidth / 2) * dpr0, y: (window.innerHeight / 2) * dpr0 };
+    // Two cascaded followers => velocity-continuous, silky cursor (no sudden direction snaps)
+    const stage1 = { x: target.x, y: target.y };
+    const stage2 = { x: target.x, y: target.y };
+    let currentScroll = 0;
+    let targetScroll = 0;
+    let lastScrollPos = 0;
+    let scrollVelocity = 0;
+
+    // Cursor wake trail (ring buffer of stamps in shader p-space)
+    const TRAIL_N = 20;
+    const trailPos = new Float32Array(TRAIL_N * 2);
+    const trailBirth = new Float32Array(TRAIL_N).fill(-1e9);
+    const trailUniform = new Float32Array(TRAIL_N * 3);
+    let trailHead = 0;
+    let lastStamp: { x: number; y: number } | null = null;
+
+    function updateMouse(clientX: number, clientY: number) {
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const nx = (clientX - rect.left) / rect.width;
+      const ny = 1.0 - (clientY - rect.top) / rect.height;
+      target.x = nx * canvas.width;
+      target.y = ny * canvas.height;
+    }
+
+    // Pointer presence: the lens and wake exist only while a mouse is over the page
+    // and ease away when it leaves.
+    let presenceTarget = 0;
+    let presence = 0;
+    let snapNext = false;
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+    function engage(clientX: number, clientY: number, snap: boolean) {
+      updateMouse(clientX, clientY);
+      if (snap) snapNext = true; // a new touch starts where the finger lands, no streak across the screen
+      presenceTarget = 1;
+    }
+    function release() { presenceTarget = 0; }
+
+    window.addEventListener('mousemove', (e) => {
+      if (!finePointer.matches) return; // ignore the emulated mouse events that follow a tap
+      engage(e.clientX, e.clientY, presenceTarget === 0);
+    }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', release, { passive: true });
+
+    // Touch input is intentionally ignored: finger taps and scroll gestures must never
+    // drive the shader (it caused jitter while scrolling). Touch screens get the ambient
+    // animation only.
+
+    function handleScroll() {
+      const currentY = window.scrollY;
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      targetScroll = maxScroll > 0 ? currentY / maxScroll : 0;
+
+      const deltaY = Math.abs(currentY - lastScrollPos);
+      scrollVelocity = Math.min(10.0, scrollVelocity + deltaY * 0.05);
+      lastScrollPos = currentY;
+    }
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+
+    let lastTime = performance.now();
+    let lastRender = lastTime;
+    let animTime = 0; // accumulated, so tab-switching never causes a time jump
+    let isRunning = true;
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        isRunning = false;
+      } else {
+        isRunning = true;
+        lastTime = performance.now();
+        lastRender = lastTime;
+        requestAnimationFrame(render);
+      }
+    });
+
+    function render(now: number) {
+      if (!isRunning || !canvas || !gl) return;
+
+      // Throttle only on mobile; 2ms tolerance avoids the 60Hz rAF jitter that
+      // otherwise skips every other frame and makes motion stutter.
+      if (isMobile && !prefersReducedMotion && now - lastRender < frameInterval - 2) {
+        requestAnimationFrame(render);
+        return;
+      }
+      lastRender = now;
+
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+      if (!prefersReducedMotion) animTime += dt;
+
+      if (snapNext) {
+        stage1.x = stage2.x = target.x;
+        stage1.y = stage2.y = target.y;
+        lastStamp = null;
+        snapNext = false;
+      }
+      presence += (presenceTarget - presence) * ease(dt, presenceTarget ? 0.2 : 0.5);
+
+      // Cursor: two cascaded exponential followers
+      const k1 = ease(dt, 0.07);
+      const k2 = ease(dt, 0.14);
+      stage1.x += (target.x - stage1.x) * k1;
+      stage1.y += (target.y - stage1.y) * k1;
+      stage2.x += (stage1.x - stage2.x) * k2;
+      stage2.y += (stage1.y - stage2.y) * k2;
+
+      currentScroll += (targetScroll - currentScroll) * ease(dt, 0.25);
+      scrollVelocity *= Math.exp(-dt / 0.2);
+
+      // Drop wake stamps along the smoothed cursor path
+      const minRes = Math.min(canvas.width, canvas.height);
+      const px = ((stage2.x - 0.5 * canvas.width) / minRes) * 2;
+      const py = ((stage2.y - 0.5 * canvas.height) / minRes) * 2;
+      if (!lastStamp) {
+        lastStamp = { x: px, y: py };
+      } else if (!prefersReducedMotion && presenceTarget === 1 && Math.hypot(px - lastStamp.x, py - lastStamp.y) > 0.07) {
+        trailPos[trailHead * 2] = px;
+        trailPos[trailHead * 2 + 1] = py;
+        trailBirth[trailHead] = animTime;
+        trailHead = (trailHead + 1) % TRAIL_N;
+        lastStamp.x = px;
+        lastStamp.y = py;
+      }
+      for (let i = 0; i < TRAIL_N; i++) {
+        const x = (animTime - trailBirth[i]) / 0.6;
+        // Swells in over ~0.6s, then relaxes: x * e^(1-x) peaks at 1
+        const env = x > 0 && x < 10 ? x * Math.exp(1 - x) : 0;
+        trailUniform[i * 3] = trailPos[i * 2];
+        trailUniform[i * 3 + 1] = trailPos[i * 2 + 1];
+        trailUniform[i * 3 + 2] = env;
+      }
+
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      if (uTime) gl.uniform1f(uTime, animTime);
+      if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+      if (uMouse) gl.uniform2f(uMouse, stage2.x, stage2.y);
+      if (uScroll) gl.uniform1f(uScroll, currentScroll);
+      if (uScrollVelocity) gl.uniform1f(uScrollVelocity, scrollVelocity);
+      if (uDpr) gl.uniform1f(uDpr, getDpr());
+      if (uPresence) gl.uniform1f(uPresence, presence);
+      if (uTrail) gl.uniform3fv(uTrail, trailUniform);
+
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+      if (!prefersReducedMotion) {
+        requestAnimationFrame(render);
+      }
+    }
+
+    // Initial render
+    render(performance.now());
+  })();
+</script>

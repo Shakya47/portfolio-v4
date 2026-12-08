@@ -1,0 +1,78 @@
+---
+import Layout from '../layouts/Layout.astro';
+import EditorialHero from '../components/EditorialHero.astro';
+import SelectedWorks from '../components/SelectedWorks.astro';
+import WritingArticles from '../components/WritingArticles.astro';
+import StackPhilosophy from '../components/StackPhilosophy.astro';
+import ColophonTransmission from '../components/ColophonTransmission.astro';
+import WaypointsNav from '../components/WaypointsNav.astro';
+---
+
+<Layout 
+  title="Saurabh Shakya — Software Engineer"
+  description="Software engineer building web products across frontend and backend, maintaining open-source libraries, and learning AI engineering."
+>
+  <!-- Section 00: Editorial Hero -->
+  <EditorialHero />
+
+  <!-- Section 01: Selected Works & Interactive Bench -->
+  <SelectedWorks />
+
+  <!-- Section 02: Writing, Articles & OSS Logs -->
+  <WritingArticles />
+
+  <!-- Section 03: Stack, Tools & Philosophy Matrix -->
+  <StackPhilosophy />
+
+  <!-- Section 03: Colophon & Transmission Portal -->
+  <ColophonTransmission />
+
+  <!-- Creative Section Waypoint Jump Dock -->
+  <WaypointsNav />
+</Layout>
+
+<script>
+  let cleanupIndex: (() => void) | null = null;
+  function init() {
+    cleanupIndex?.();
+    const progressBar = document.getElementById('global-scroll-progress');
+    const activeSection = document.getElementById('active-section-id');
+    const scrollPercent = document.getElementById('telemetry-scroll-percent');
+
+    function onScroll() {
+      const scrollY = window.scrollY;
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = maxScroll > 0 ? scrollY / maxScroll : 0;
+
+      if (progressBar) {
+        progressBar.style.transform = `scaleX(${progress})`;
+      }
+
+      if (scrollPercent) {
+        scrollPercent.textContent = `${Math.min(100, Math.round(progress * 100))}%`;
+      }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // Section Intersection Observer
+    const sections = document.querySelectorAll('section[id]');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && activeSection) {
+          const id = entry.target.id;
+          if (id === 'hero') activeSection.textContent = '01 // HERO';
+          else if (id === 'projects') activeSection.textContent = '02 // WORKS';
+          else if (id === 'writing') activeSection.textContent = '03 // WRITING';
+          else if (id === 'matrix') activeSection.textContent = '04 // EXPERIENCE';
+          else if (id === 'contact') activeSection.textContent = '05 // CONTACT';
+        }
+      });
+    }, { threshold: 0.25 });
+
+    sections.forEach(sec => observer.observe(sec));
+    cleanupIndex = () => { window.removeEventListener('scroll', onScroll); observer.disconnect(); };
+  }
+  document.addEventListener('astro:page-load', init);
+  init();
+</script>

@@ -1,0 +1,12 @@
+---
+interface LinkItem { kind: string; label: string; href: string }
+interface Props { links: LinkItem[]; name: string }
+const { links, name } = Astro.props;
+---
+<nav aria-label={`${name} links`} class="flex flex-wrap gap-3 pt-3 font-mono text-[11px] uppercase tracking-wider">
+  {links.map((l) => (
+    <a href={l.href} target="_blank" rel="noopener noreferrer" class="reactive-surface px-4 py-2.5 min-h-[44px] flex items-center gap-2 text-[#ECEFF4] hover:text-[#E0A86B] transition-colors">
+      <span class="text-[#598CAD]">{l.kind}</span><span>{l.label}</span><span aria-hidden="true">↗</span>
+    </a>
+  ))}
+</nav>

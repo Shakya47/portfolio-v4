@@ -1,0 +1,167 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import { Font } from 'astro:assets';
+import WebGLCanvas from '../components/WebGLCanvas.astro';
+import FilmGrainOverlay from '../components/FilmGrainOverlay.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+}
+
+const {
+  title = "Saurabh Shakya — Software Engineer",
+  description = "Saurabh Shakya is a software engineer building web products across frontend and backend, maintaining open-source libraries, and learning AI engineering.",
+  canonicalPath = ""
+} = Astro.props;
+
+const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site || "https://saurabhshakya.dev");
+---
+
+<!doctype html>
+<html lang="en" class="scroll-smooth bg-[#060709] text-[#ECEFF4]">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <ClientRouter />
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href={canonicalURL} />
+
+    <!-- Primary Meta Tags -->
+    <title>{title}</title>
+    <meta name="title" content={title} />
+    <meta name="description" content={description} />
+    <meta name="author" content="Saurabh Shakya" />
+    <meta name="theme-color" content="#060709" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content={canonicalURL} />
+    <meta property="twitter:title" content={title} />
+    <meta property="twitter:description" content={description} />
+
+    <!-- Typography: Cormorant Garamond (Serif), JetBrains Mono (Mono), Inter (Sans) -->
+    <Font cssVariable="--font-cormorant" preload />
+    <Font cssVariable="--font-inter" preload />
+    <Font cssVariable="--font-jbmono" preload />
+  </head>
+  <body class="bg-[#060709] text-[#ECEFF4] font-sans relative min-h-screen selection:bg-[#E0A86B] selection:text-[#060709]">
+    <!-- Persistent WebGL Optical Canvas (z-0) -->
+    <WebGLCanvas />
+
+    <!-- Architectural Grid & Subtle Horizon Underlay -->
+    <div class="fixed top-0 left-0 w-full grid-underlay pointer-events-none z-0" style="height:100lvh" aria-hidden="true"></div>
+    <div class="fixed top-0 left-0 w-full bg-gradient-to-b from-[#060709]/50 via-[#060709]/70 to-[#060709]/85 pointer-events-none z-0" style="height:100lvh" aria-hidden="true"></div>
+
+    <!-- Materiality Film-Grain Texture Overlay (z-40) -->
+    <FilmGrainOverlay />
+
+    <!-- Main Content Stream (z-10) -->
+    <div class="relative z-10 w-full min-h-screen flex flex-col justify-between">
+      <slot />
+    </div>
+
+
+    <!-- Gilded Edge controller: eases the cursor position into CSS variables -->
+    <script>
+      const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+      type S = { el: HTMLElement; cx: number; cy: number; x: number; y: number; presence: number; target: number; seeded: boolean };
+      const active = new Set<S>();
+      let raf = 0;
+      let last = 0;
+      const ease = (dt: number, tau: number) => 1 - Math.exp(-dt / tau);
+      const EDGE = 120; // px over which an edge's light falls off
+
+      function tick(now: number) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+        last = now;
+        active.forEach((st) => {
+          const r = st.el.getBoundingClientRect();
+          const tx = st.cx - r.left;
+          const ty = st.cy - r.top;
+          if (!st.seeded) { st.x = tx; st.y = ty; st.seeded = true; }
+          const k = ease(dt, 0.14);
+          st.x += (tx - st.x) * k;
+          st.y += (ty - st.y) * k;
+          st.presence += (st.target - st.presence) * ease(dt, st.target ? 0.3 : 0.6);
+          const fall = (d: number) => Math.exp(-(d * d) / (2 * EDGE * EDGE)) * st.presence;
+          const s = st.el.style;
+          s.setProperty('--px', st.x.toFixed(1) + 'px');
+          s.setProperty('--py', st.y.toFixed(1) + 'px');
+          s.setProperty('--sx', ((st.x / r.width) * 100).toFixed(1) + '%');
+          s.setProperty('--et', fall(st.y).toFixed(3));
+          s.setProperty('--eb', fall(r.height - st.y).toFixed(3));
+          s.setProperty('--el', fall(st.x).toFixed(3));
+          s.setProperty('--er', fall(r.width - st.x).toFixed(3));
+          s.setProperty('--pr', st.presence.toFixed(3));
+          if (!st.target && st.presence < 0.004) {
+            s.setProperty('--pr', '0');
+            ['--et', '--eb', '--el', '--er'].forEach((p) => s.setProperty(p, '0'));
+            st.seeded = false;
+            active.delete(st);
+          }
+        });
+        raf = active.size ? requestAnimationFrame(tick) : 0;
+      }
+      function wake() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+
+      function initGildedEdge() {
+        if (!finePointer.matches || reduced.matches) return;
+        document.querySelectorAll<HTMLElement>('.reactive-surface').forEach((el) => {
+          if (el.dataset.gilded) return;
+          el.dataset.gilded = '1';
+          const st: S = { el, cx: 0, cy: 0, x: 0, y: 0, presence: 0, target: 0, seeded: false };
+          const move = (e: PointerEvent) => {
+            if (e.pointerType !== 'mouse') return;
+            st.cx = e.clientX; st.cy = e.clientY; st.target = 1;
+            active.add(st); wake();
+          };
+          el.addEventListener('pointerenter', move, { passive: true });
+          el.addEventListener('pointermove', move, { passive: true });
+          el.addEventListener('pointerleave', () => { st.target = 0; active.add(st); wake(); }, { passive: true });
+        });
+      }
+      document.addEventListener('astro:page-load', initGildedEdge);
+      initGildedEdge();
+    </script>
+
+    <!-- "Back to portfolio": return to exactly where you were (like the browser back button) -->
+    <script>
+      const PREV_KEY = 'portfolio-prev-path';
+      function trackAndBindBack() {
+        let prev = '';
+        try {
+          prev = sessionStorage.getItem(PREV_KEY) || '';
+          sessionStorage.setItem(PREV_KEY, location.pathname);
+        } catch {}
+        document.querySelectorAll<HTMLAnchorElement>('a[data-back-to-portfolio]').forEach((a) => {
+          if (a.dataset.bound) return;
+          a.dataset.bound = '1';
+          a.addEventListener('click', (e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            // Came from the home page in this tab: go back in history so scroll position is restored.
+            // Otherwise (direct visit, refresh) the link's own href jumps to this project's card.
+            if (prev === '/' && history.length > 1) {
+              e.preventDefault();
+              history.back();
+            }
+          });
+        });
+      }
+      document.addEventListener('astro:page-load', trackAndBindBack);
+      trackAndBindBack();
+    </script>
+  </body>
+</html>

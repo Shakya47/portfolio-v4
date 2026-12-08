@@ -1,0 +1,140 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SocialLinks from '../../components/SocialLinks.astro';
+import UnfoldLiveDemo from '../../components/UnfoldLiveDemo.tsx';
+import UnfoldMdxWalkthrough from '../../components/walkthroughs/UnfoldMdxWalkthrough.tsx';
+import ProjectLinks from '../../components/ProjectLinks.astro';
+---
+
+<Layout 
+  title="Unfold-MDX (@unfold-mdx/react) — Progressive Prose & AST Diffing" 
+  description="Case study: building unfold-mdx: a React library for step-by-step technical explanations with sentence and token-level diffing."
+>
+  <!-- Nav -->
+  <nav class="sticky top-0 z-40 bg-[#060709]/80 backdrop-blur-md border-b border-[#1B1E26] px-5 md:px-8 py-4 flex items-center justify-between text-xs font-mono">
+    <a 
+      href="/#project-card-unfold-mdx" data-back-to-portfolio 
+      class="text-[#ECEFF4] hover:text-[#E0A86B] flex items-center space-x-2 transition-colors uppercase tracking-wider"
+    >
+      <span aria-hidden="true">←</span>
+      <span>BACK TO PORTFOLIO</span>
+    </a>
+    <div class="flex items-center gap-4">
+      <div class="hidden md:flex items-center space-x-3 text-[11px] text-[#6E717A]">
+        <span class="w-1.5 h-1.5 bg-[#34D399] shadow-[0_0_8px_#34D399]"></span>
+        <span>INDEX [ 02 ] // OPEN SOURCE</span>
+      </div>
+      <SocialLinks size="sm" />
+    </div>
+  </nav>
+
+  <main class="w-full min-w-0 max-w-4xl mx-auto px-5 py-12 md:py-20 font-sans space-y-16">
+    <!-- Header -->
+    <header class="space-y-4 border-b border-[#1B1E26] pb-10">
+      <div class="flex flex-wrap gap-2 font-mono text-[11px]">
+        <span class="px-2.5 py-0.5 bg-[#0D0F14] border border-[#1B1E26] text-[#E0A86B] uppercase tracking-wider">
+          OPEN SOURCE
+        </span>
+        <span class="px-2.5 py-0.5 bg-[#0D0F14] border border-[#1B1E26] text-[#598CAD] uppercase tracking-wider">
+          MDX AST DIFFING
+        </span>
+        <span class="px-2.5 py-0.5 bg-[#0D0F14] border border-[#1B1E26] text-[#34D399] uppercase tracking-wider">
+          HEADLESS REACT
+        </span>
+      </div>
+
+      <h1 class="font-serif text-4xl sm:text-6xl font-normal text-[#ECEFF4] tracking-[-0.02em]">
+        Unfold-MDX <span class="font-mono text-sm sm:text-lg text-[#598CAD]">(@unfold-mdx/react)</span>
+      </h1>
+
+      <p class="font-sans text-base sm:text-lg text-[#8E929E] leading-relaxed max-w-2xl font-light">
+        A progressive disclosure library for technical documentation and interactive blog essays. Highlights code and prose diffs sentence-by-sentence as readers navigate across understanding tiers.
+      </p>
+      <ProjectLinks name="Unfold-MDX" links={[
+        { kind: 'npm', label: '@unfold-mdx/react', href: 'https://www.npmjs.com/package/@unfold-mdx/react' },
+        { kind: 'GitHub', label: 'Shakya47/unfold-mdx', href: 'https://github.com/Shakya47/unfold-mdx' },
+      ]} />
+    </header>
+
+    <!-- Context & High Level Problem -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+      <div class="md:col-span-2 space-y-4">
+        <h2 class="font-mono text-xs uppercase tracking-[0.15em] text-[#E0A86B] border-b border-[#1B1E26] pb-2 font-medium">
+          Origin &amp; Design Rationale
+        </h2>
+        <p class="text-sm text-[#8E929E] leading-relaxed font-light">
+          Technical documentation often struggles to balance simplicity for beginners with thoroughness for experienced developers. Standard UI conventions like accordions, tabs, or modal tooltips fragment reader attention and introduce disruptive scroll jumps.
+        </p>
+        <p class="text-sm text-[#8E929E] leading-relaxed font-light">
+          I authored <strong class="text-[#ECEFF4]">unfold-mdx</strong> to pioneer in-place progressive depth. Authors author their explanations in ascending depth tiers, and readers step through without losing their place on the page.
+        </p>
+      </div>
+
+      <div class="reactive-surface p-6 border border-[#1B1E26] space-y-4 font-mono text-xs">
+        <h3 class="text-[#ECEFF4] text-[11px] uppercase tracking-wider border-b border-[#1B1E26] pb-2 font-medium">
+          Specs &amp; Architecture
+        </h3>
+        <ul class="space-y-3 text-[11px]">
+          <li class="flex justify-between border-b border-[#1B1E26] pb-1.5">
+            <span class="text-[#6E717A]">Package:</span>
+            <span class="text-[#ECEFF4]">@unfold-mdx/react</span>
+          </li>
+          <li class="flex justify-between border-b border-[#1B1E26] pb-1.5">
+            <span class="text-[#6E717A]">Keywords:</span>
+            <span class="text-[#34D399]">mdx, ast, diff</span>
+          </li>
+          <li class="flex justify-between border-b border-[#1B1E26] pb-1.5">
+            <span class="text-[#6E717A]">Engine:</span>
+            <span class="text-[#ECEFF4]">Shiki, DiffMatchPatch</span>
+          </li>
+          <li class="flex justify-between">
+            <span class="text-[#6E717A]">License:</span>
+            <span class="text-[#E0A86B]">MIT</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Live Demo Island -->
+    <section class="space-y-4">
+      <div class="border-b border-[#1B1E26] pb-2 font-mono text-xs text-[#E0A86B] uppercase tracking-[0.15em] font-medium flex items-center space-x-2">
+        <span class="w-1.5 h-1.5 bg-[#E0A86B]"></span>
+        <span>Interactive Artifact: Progressive Disclosure Demo</span>
+      </div>
+      <UnfoldLiveDemo client:only="react">
+        <div slot="fallback" class="reactive-surface h-[750px] md:h-[619px] border-hairline flex items-center justify-center font-mono text-[11px] text-[#6E717A]">Loading progressive disclosure demo…</div>
+      </UnfoldLiveDemo>
+    </section>
+
+    <!-- Technical Architecture -->
+    <section class="space-y-6">
+      <h2 class="font-mono text-xs uppercase tracking-[0.15em] text-[#E0A86B] border-b border-[#1B1E26] pb-2 font-medium">
+        Technical Architecture &amp; Mechanics
+      </h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="reactive-surface p-6 border border-[#1B1E26] space-y-3">
+          <div class="text-xs font-mono text-[#598CAD] uppercase tracking-wider">
+            01 // Sentence-Level Prose Diffing
+          </div>
+          <h4 class="font-serif text-xl font-normal text-[#ECEFF4]">Smooth Prose Transitions</h4>
+          <p class="text-xs text-[#8E929E] leading-relaxed font-light">
+            Tokenizes sentences and maps semantic insertions without breaking paragraph rhythm, keeping typography calm and distraction-free.
+          </p>
+        </div>
+
+        <div class="reactive-surface p-6 border border-[#1B1E26] space-y-3">
+          <div class="text-xs font-mono text-[#34D399] uppercase tracking-wider">
+            02 // Syntax Highlighting via Shiki
+          </div>
+          <h4 class="font-serif text-xl font-normal text-[#ECEFF4]">Syntax Highlighting with Shiki</h4>
+          <p class="text-xs text-[#8E929E] leading-relaxed font-light">
+            Integrates Shiki AST tokens to deliver terminal-grade dark mode syntax highlighting with pinpoint accuracy on highlighted diff lines.
+          </p>
+        </div>
+      </div>
+
+      <UnfoldMdxWalkthrough client:only="react" />
+    </section>
+  </main>
+</Layout>

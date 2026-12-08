@@ -1,0 +1,1043 @@
+<!DOCTYPE html><html class="scroll-smooth" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Saurabh Shakya — Systems, Interfaces &amp; Runtimes</title>
+<meta content="Portfolio of Saurabh Shakya — Senior Software Engineer. Building quiet, resilient systems, high-performance web runtimes, and polished product surfaces." name="description">
+<!-- Tailwind CSS v3 -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Typography: Space Grotesk, JetBrains Mono & Cormorant Garamond -->
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&amp;family=JetBrains+Mono:wght@300;400;500;600&amp;family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          surface: '#060709',
+          'surface-card': 'rgba(10, 12, 17, 0.72)',
+          'surface-elevated': 'rgba(16, 19, 26, 0.85)',
+          hairline: 'rgba(255, 255, 255, 0.08)',
+          'hairline-subtle': 'rgba(255, 255, 255, 0.04)',
+          amber: {
+            tactile: '#E0A86B',
+            soft: '#f5c696',
+            glow: 'rgba(224, 168, 107, 0.16)'
+          },
+          cyan: {
+            spectral: '#598CAD',
+            glow: 'rgba(89, 140, 173, 0.22)'
+          },
+          slate: {
+            subtle: '#6E7485',
+            muted: '#9CA3AF',
+            bright: '#ECEFF4'
+          }
+        },
+        fontFamily: {
+          sans: ['"Space Grotesk"', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'monospace'],
+          serif: ['"Cormorant Garamond"', 'serif']
+        }
+      }
+    }
+  }
+</script>
+<style data-purpose="motion-and-ambient-lighting">
+  :root {
+    --cursor-x: 50vw;
+    --cursor-y: 50vh;
+  }
+
+  body {
+    background-color: #060709;
+    color: #ECEFF4;
+    overflow-x: hidden;
+  }
+
+  /* Architectural grid underlay */
+  .grid-underlay {
+    background-image: 
+      linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  /* Tactile reactive glass cards with cursor highlight */
+  .reactive-surface {
+    position: relative;
+    background: rgba(10, 12, 17, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  
+  .reactive-surface::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: radial-gradient(
+      420px circle at var(--card-mouse-x, -500px) var(--card-mouse-y, -500px),
+      rgba(224, 168, 107, 0.42),
+      rgba(89, 140, 173, 0.2),
+      transparent 70%
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+
+  .reactive-surface:hover::before {
+    opacity: 1;
+  }
+
+  /* Reveal animations */
+  .reveal-node {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+  }
+  .reveal-node.is-revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Hardware screw micro-detail */
+  .screw {
+    position: relative;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #171b24;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .screw::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 4px;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.25);
+    transform: translate(-50%, -50%) rotate(40deg);
+  }
+
+  /* Scroll indicator transition */
+  .scroll-progress-bar {
+    transform-origin: left;
+    transition: transform 0.08s linear;
+  }
+
+  /* Filter transition */
+  .project-item {
+    transition: opacity 0.4s ease, transform 0.4s ease, max-height 0.4s ease;
+  }
+  .project-item.hidden-item {
+    opacity: 0;
+    transform: scale(0.96) translateY(12px);
+    pointer-events: none;
+    position: absolute;
+    visibility: hidden;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 4px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #060709;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 2px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #E0A86B;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+    .reveal-node {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+</style>
+</head>
+<body class="font-sans antialiased text-slate-bright relative min-h-screen selection:bg-amber-tactile selection:text-black">
+<!-- FULL-PAGE PERSISTENT SHADER INTEGRATION -->
+<!-- STITCH_SHADER_START:ANIMATION_15 class="fixed inset-0 w-full h-full pointer-events-none z-0" -->
+<div class="fixed inset-0 w-full h-full pointer-events-none z-0" style="display:block;">
+<canvas id="shader-canvas-ANIMATION_15" style="display:block;width:100%;height:100%" width="1280" height="6096"></canvas>
+<script>
+(function() {
+  const canvas = document.getElementById('shader-canvas-ANIMATION_15');
+
+  // Sync the WebGL drawing-buffer size with the CSS-driven layout size.
+  // This fires on initial layout and whenever the element is resized.
+  function syncSize() {
+    const w = canvas.clientWidth  || 1280;
+    const h = canvas.clientHeight || 720;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width  = w;
+      canvas.height = h;
+    }
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncSize).observe(canvas);
+  }
+  syncSize();
+
+  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) return;
+  const vs = `attribute vec2 a_position;
+varying vec2 v_texCoord;
+void main() {
+  v_texCoord = a_position * 0.5 + 0.5;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+  const fs = `precision highp float;
+uniform float u_time;
+uniform vec2 u_resolution;
+uniform vec2 u_mouse;
+
+// Simplex noise helpers
+vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+vec2 mod289(vec2 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+vec3 permute(vec3 x) { return mod289(((x*34.0)+1.0)*x); }
+
+float snoise(vec2 v) {
+  const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
+  vec2 i  = floor(v + dot(v, C.yy) );
+  vec2 x0 = v -   i + dot(i, C.xx);
+  vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+  vec4 x12 = x0.xyxy + C.xxzz;
+  x12.xy -= i1;
+  i = mod289(i);
+  vec3 p = permute( permute( i.y + vec3(0.0, i1.y, 1.0 )) + i.x + vec3(0.0, i1.x, 1.0 ));
+  vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy), dot(x12.zw,x12.zw)), 0.0);
+  m = m*m; m = m*m;
+  vec3 x = 2.0 * fract(p * C.www) - 1.0;
+  vec3 h = abs(x) - 0.5;
+  vec3 ox = floor(x + 0.5);
+  vec3 a0 = x - ox;
+  m *= 1.79284291400159 - 0.85373472095314 * ( a0*a0 + h*h );
+  vec3 g;
+  g.x  = a0.x  * x0.x  + h.x  * x0.y;
+  g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+  return 130.0 * dot(m, g);
+}
+
+void main() {
+    vec2 normMouse = u_mouse / u_resolution.xy;
+    if (u_mouse.x <= 0.0) normMouse = vec2(0.5, 0.5);
+
+    vec2 uv = (gl_FragCoord.xy - 0.5 * u_resolution.xy) / min(u_resolution.x, u_resolution.y);
+    vec2 m = (normMouse - 0.5);
+
+    float t = u_time * 0.16;
+
+    // Interactive cursor gravitational ripple
+    float distToMouse = length(uv - m * 0.6);
+    float mouseWave = smoothstep(0.8, 0.0, distToMouse) * 0.28;
+
+    vec2 p = uv * 2.0;
+    float n1 = snoise(p + vec2(t * 0.25, -t * 0.18) + m * 0.25);
+    float n2 = snoise(p * 1.6 - vec2(-t * 0.2, t * 0.28) + vec2(n1 * 0.7));
+    float n3 = snoise(p * 3.2 + vec2(n2 * 0.5) + vec2(t * 0.12));
+
+    // Optical horizon slit & caustic refraction paths across the viewport
+    float horizon = abs(uv.y - sin(uv.x * 2.2 + t * 0.4) * 0.07 - (n1 * 0.05));
+    float slitGlow = 0.010 / (horizon + 0.016);
+
+    // Multi-octave caustic dispersion
+    float causticField = pow(abs(n2 * 0.6 + n3 * 0.4), 2.2);
+
+    // Ambient Obsidian Monograph palette:
+    // Deep obsidian space, rich indigo depth, warm amber caustics, and ethereal cyan refraction
+    vec3 obsidian = vec3(0.024, 0.027, 0.034);
+    vec3 deepAtmosphere = vec3(0.045, 0.055, 0.085);
+    vec3 warmAmber = vec3(0.92, 0.64, 0.38);
+    vec3 spectralCyan = vec3(0.36, 0.64, 0.84);
+    vec3 softEmerald = vec3(0.24, 0.82, 0.62);
+
+    vec3 col = mix(obsidian, deepAtmosphere, smoothstep(-0.8, 0.8, uv.y + n1 * 0.25));
+    col += warmAmber * causticField * (0.55 + mouseWave * 0.75);
+    col += spectralCyan * slitGlow * 0.65;
+    col += softEmerald * smoothstep(0.68, 0.98, n3) * 0.14;
+
+    // Cinematic vignette
+    float vig = smoothstep(1.4, 0.35, length(uv));
+    col *= vig;
+
+    // Output with slight transparency so layered DOM surfaces blend naturally
+    gl_FragColor = vec4(col, 1.0);
+}`;
+  function cs(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const pos = gl.getAttribLocation(prog, 'a_position');
+  gl.enableVertexAttribArray(pos);
+  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uRes = gl.getUniformLocation(prog, 'u_resolution');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+  // u_mouse is in pixel coordinates matching u_resolution (ShaderToy convention).
+  // Shaders that need normalized coords should use: u_mouse / u_resolution.
+  let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+  window.addEventListener('mousemove', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width && rect.height) {
+      const nx = (event.clientX - rect.left) / rect.width;
+      const ny = 1.0 - (event.clientY - rect.top) / rect.height;
+      mouse.x = nx * canvas.width;
+      mouse.y = ny * canvas.height;
+    }
+  });
+
+  function render(t) {
+    if (typeof ResizeObserver === 'undefined') syncSize();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    if (uTime) gl.uniform1f(uTime, t * 0.001);
+    if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+    if (uMouse) gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(render);
+  }
+  render(0);
+})();
+</script>
+</div>
+<!-- STITCH_SHADER_END:ANIMATION_15 -->
+<!-- Atmospheric Grid & Horizon Veil -->
+<div class="fixed inset-0 grid-underlay pointer-events-none z-0"></div>
+<div class="fixed inset-0 bg-gradient-to-b from-[#060709]/60 via-[#060709]/75 to-[#060709]/90 pointer-events-none z-0"></div>
+<!-- TOP GLOBAL NAVIGATION BAR -->
+<header class="fixed top-0 left-0 right-0 z-50 px-6 sm:px-10 py-4 bg-[#060709]/70 backdrop-blur-md border-b border-hairline transition-all duration-300" id="global-nav">
+<div class="max-w-7xl mx-auto flex items-center justify-between text-xs font-mono">
+<!-- Brand identity -->
+<a class="flex items-center space-x-3 group" href="#hero">
+<span class="w-2 h-2 bg-amber-tactile group-hover:scale-125 transition-transform duration-300"></span>
+<span class="tracking-widest font-semibold text-slate-bright uppercase">Saurabh Shakya</span>
+<span class="text-slate-subtle hidden md:inline">— Systems &amp; Interfaces</span>
+</a>
+<!-- Nav links -->
+<nav aria-label="Main Navigation" class="hidden md:flex items-center space-x-8 uppercase tracking-wider text-slate-subtle text-[11px]">
+<a class="hover:text-amber-tactile transition-colors duration-200" href="#projects">Works</a>
+<a class="hover:text-amber-tactile transition-colors duration-200" href="#sandbox">Pip-It-Up</a>
+<a class="hover:text-amber-tactile transition-colors duration-200" href="#matrix">Runtime Stack</a>
+<a class="hover:text-amber-tactile transition-colors duration-200" href="#chronicle">Career</a>
+<a class="hover:text-amber-tactile transition-colors duration-200" href="#contact">Contact</a>
+</nav>
+<!-- Social links & quick contact -->
+<div class="flex items-center space-x-3">
+<a aria-label="GitHub Profile" class="p-2 border border-hairline bg-[#0d0f14]/80 hover:border-amber-tactile/60 hover:text-amber-tactile transition-colors" href="https://github.com/saurabhshakya" rel="noopener noreferrer" target="_blank" title="GitHub">
+<i class="w-3.5 h-3.5" data-lucide="github"></i>
+</a>
+<a aria-label="LinkedIn Profile" class="p-2 border border-hairline bg-[#0d0f14]/80 hover:border-amber-tactile/60 hover:text-amber-tactile transition-colors" href="https://linkedin.com/in/saurabh-shakya" rel="noopener noreferrer" target="_blank" title="LinkedIn">
+<i class="w-3.5 h-3.5" data-lucide="linkedin"></i>
+</a>
+<a class="hidden sm:inline-flex items-center space-x-2 px-3.5 py-1.5 border border-hairline bg-amber-tactile/10 text-amber-tactile hover:bg-amber-tactile/20 text-[11px] tracking-wide transition-colors" href="mailto:saurabhshakya.dev@gmail.com">
+<span>Get in touch</span>
+</a>
+</div>
+</div>
+<!-- Dynamic Scroll Progress line -->
+<div class="absolute bottom-0 left-0 right-0 h-[1px] bg-hairline-subtle">
+<div class="h-full bg-gradient-to-r from-amber-tactile via-cyan-spectral to-amber-tactile scroll-progress-bar" id="scroll-progress" style="transform: scaleX(0);"></div>
+</div>
+</header>
+<!-- FLOATING SCROLL VELOCITY / TELEMETRY STATUS DOCK -->
+<aside class="fixed bottom-6 right-6 z-40 hidden lg:flex items-center space-x-3 px-3.5 py-2 bg-[#0c0e14]/85 backdrop-blur-md border border-hairline text-[10px] font-mono text-slate-subtle rounded-none shadow-2xl select-none" id="scroll-telemetry-dock">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+<span id="scroll-direction-tag">ACTIVE VIEW</span>
+<span class="text-hairline">|</span>
+<span class="text-slate-bright" id="scroll-section-tag">HERO</span>
+<span class="text-hairline">|</span>
+<span class="text-amber-tactile" id="scroll-percent-tag">0%</span>
+</aside>
+<!-- MAIN CONTENT WRAPPER -->
+<main class="relative z-10">
+<!-- HERO SECTION -->
+<section class="relative min-h-[100dvh] pt-32 pb-20 px-6 sm:px-10 max-w-7xl mx-auto flex flex-col justify-between" id="hero">
+<!-- Top contextual subheader -->
+<div class="reveal-node flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-slate-subtle border-b border-hairline pb-4 is-revealed" data-speed="0.05">
+<div class="flex items-center space-x-4"><span class="text-amber-tactile flex items-center space-x-2"><span class="w-1.5 h-1.5 bg-amber-tactile"></span><span>BENGALURU, INDIA</span></span><span class="text-hairline">/</span><span>SOFTWARE ENGINEER</span><span class="text-hairline">/</span><span>STILL LEARNING EVERY DAY</span><span class="text-hairline">/</span><span class="text-slate-bright">~5 YOE</span></div>
+<div class="flex items-center space-x-2 text-[11px]" id="clock-display">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+<span id="bengaluru-time">BLR 13:02:42 IST</span>
+</div>
+</div>
+<!-- Centerpiece Typography & Editorial Statement -->
+<div class="my-auto py-12 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+<div class="lg:col-span-8 space-y-8">
+<div class="reveal-node is-revealed" data-speed="0.12">
+<div class="inline-flex items-center space-x-2 px-3 py-1 bg-surface-card border border-hairline text-xs font-mono tracking-widest text-amber-tactile mb-6"><span>WEB SYSTEMS &amp; EXPERIMENTS</span></div>
+<h1 class="text-4xl sm:text-6xl md:text-7xl font-sans font-bold tracking-tight text-slate-bright uppercase leading-[1.02]">Building for the web, <br><span class="font-serif italic font-normal normal-case text-transparent bg-clip-text bg-gradient-to-r from-amber-soft via-amber-tactile to-cyan-spectral">learning as I go,</span> <br>curious about how things work.</h1>
+</div>
+<p class="reveal-node text-base sm:text-xl font-light text-slate-muted max-w-2xl leading-relaxed is-revealed" data-speed="0.08">I'm Saurabh Shakya, a software engineer who enjoys digging into browser internals, writing clean frontend code, and solving pragmatic problems. Not a master of everything—just someone who cares about good craft, keeps experimenting, and loves figuring things out alongside great teams.</p>
+<!-- CTA row -->
+<div class="reveal-node pt-4 flex flex-wrap items-center gap-4 text-xs font-mono is-revealed" data-speed="0.05">
+<a class="px-6 py-3.5 bg-amber-tactile text-[#060709] font-bold uppercase tracking-wider hover:bg-amber-soft transition-all duration-200 flex items-center space-x-2 shadow-lg" href="#projects"><span>EXPLORE PROJECTS</span><i class="w-4 h-4" data-lucide="arrow-down-right"></i></a>
+<a class="px-6 py-3.5 bg-surface-card hover:bg-surface-elevated border border-hairline hover:border-amber-tactile/50 text-slate-bright uppercase tracking-wider transition-colors duration-200 flex items-center space-x-2" href="#sandbox"><i class="w-3.5 h-3.5 text-amber-tactile" data-lucide="play"></i><span>TRY PIP-IT-UP SANDBOX</span></a>
+<a class="px-5 py-3.5 text-slate-subtle hover:text-slate-bright border border-transparent hover:border-hairline transition-colors" href="mailto:saurabhshakya.dev@gmail.com">
+            saurabhshakya.dev@gmail.com
+          </a>
+</div>
+</div>
+<!-- Right Column: Interactive Hardware Telemetry Box -->
+<div class="lg:col-span-4 reveal-node is-revealed" data-speed="-0.1">
+<div class="reactive-surface p-6 sm:p-8 border border-hairline rounded-none shadow-2xl relative">
+<div class="screw absolute top-3 left-3"></div>
+<div class="screw absolute top-3 right-3"></div>
+<div class="screw absolute bottom-3 left-3"></div>
+<div class="screw absolute bottom-3 right-3"></div>
+<div class="flex items-center justify-between text-[11px] font-mono text-slate-subtle border-b border-hairline pb-3 mb-6">
+<span>FOCUS &amp; RECENT WORK</span>
+<span class="text-emerald-400 flex items-center space-x-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+<span>ACTIVE</span>
+</span>
+</div>
+<div class="space-y-4 font-mono text-xs"><div class="p-3.5 bg-[#060709]/70 border border-hairline"><div class="text-[10px] text-slate-subtle uppercase">Open Source Experiment</div><div class="text-amber-tactile font-medium mt-1">@pip-it-up/core</div><p class="text-[11px] text-slate-muted mt-1 leading-normal">Tinkering with the Document PiP API to float arbitrary React components with synchronized styles.</p></div><div class="p-3.5 bg-[#060709]/70 border border-hairline"><div class="text-[10px] text-slate-subtle uppercase">Production Work</div><div class="text-slate-bright font-medium mt-1">Pricing Calculations</div><p class="text-[11px] text-slate-muted mt-1 leading-normal">Helped optimize loan calculation routines down from ~9 mins to ~1 min across grouped rules.</p></div></div>
+<div class="mt-6 pt-4 border-t border-hairline flex items-center justify-between text-[11px] font-mono text-slate-subtle">
+<span>STACK: TS • REACT • SPRING</span>
+<a class="text-amber-tactile hover:underline" href="#projects">VIEW ALL ↓</a>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Anchor Row -->
+<div class="reveal-node flex items-center justify-between text-xs font-mono text-slate-subtle border-t border-hairline pt-4 is-revealed" data-speed="0.04">
+<div class="flex items-center space-x-3"><span>AREAS OF FOCUS: FRONTEND PERFORMANCE • PRACTICAL STATE • RELIABLE APIS</span></div>
+<a class="flex items-center space-x-1 text-slate-bright hover:text-amber-tactile transition-colors" href="#projects"><i class="w-3.5 h-3.5 text-amber-tactile" data-lucide="play"></i><span>TRY PIP-IT-UP SANDBOX</span></a>
+</div>
+</section>
+<!-- SECTION 01: SELECTED WORKS & FILTERABLE PORTFOLIO -->
+<section class="relative py-28 px-6 sm:px-10 max-w-7xl mx-auto" id="projects">
+<!-- Header with Perspective Switcher -->
+<div class="reveal-node flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-hairline pb-8 mb-12 is-revealed">
+<div><div class="text-amber-tactile font-mono text-xs uppercase tracking-widest mb-2">01 // THINGS I'VE BUILT &amp; WORKED ON</div><h2 class="text-3xl sm:text-5xl font-sans font-bold uppercase tracking-tight text-slate-bright">Projects &amp; Systems</h2><p class="text-sm text-slate-muted font-light mt-2 max-w-xl">A collection of libraries, enterprise tools, and side projects I've built while trying to learn better patterns.</p></div>
+<!-- Interactive Filter Tabs -->
+<div class="flex flex-wrap items-center gap-1.5 p-1 bg-[#0a0c12]/90 border border-hairline font-mono text-xs" role="tablist">
+<button class="filter-tab px-3 py-1.5 bg-amber-tactile text-[#060709] font-semibold transition-all duration-200" data-filter="all" role="tab">
+          ALL WORKS
+        </button>
+<button class="filter-tab px-3 py-1.5 text-slate-subtle hover:text-slate-bright transition-all duration-200" data-filter="primitives" role="tab">
+          RUNTIME PRIMITIVES
+        </button>
+<button class="filter-tab px-3 py-1.5 text-slate-subtle hover:text-slate-bright transition-all duration-200" data-filter="enterprise" role="tab">
+          ENTERPRISE
+        </button>
+<button class="filter-tab px-3 py-1.5 text-slate-subtle hover:text-slate-bright transition-all duration-200" data-filter="local-first" role="tab">
+          LOCAL-FIRST
+        </button>
+</div>
+</div>
+<!-- Projects Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8 relative min-h-[500px]" id="projects-grid">
+<!-- PROJECT 01: PIP-IT-UP -->
+<article class="project-item reactive-surface p-8 border border-hairline group hover:border-amber-tactile/50 rounded-none relative" data-category="primitives">
+<div class="screw absolute top-3 left-3"></div>
+<div class="screw absolute top-3 right-3"></div>
+<div class="screw absolute bottom-3 left-3"></div>
+<div class="screw absolute bottom-3 right-3"></div>
+<div class="flex items-center justify-between text-xs font-mono text-slate-subtle mb-4">
+<span class="px-2 py-0.5 bg-amber-tactile/10 text-amber-tactile border border-amber-tactile/20">OPEN SOURCE</span>
+<span class="text-[11px]">NPM LIBRARY</span>
+</div>
+<h3 class="text-2xl sm:text-3xl font-sans font-bold text-slate-bright group-hover:text-amber-tactile transition-colors">
+          Pip-It-Up <span class="text-sm font-mono text-cyan-spectral font-normal">(@pip-it-up/core)</span>
+</h3>
+<p class="mt-4 text-sm text-slate-muted leading-relaxed font-light">A small React library I built to experiment with the native Document Picture-in-Picture API. Focused on preserving DOM state and stylesheets across floating windows without complicated setups or heavy abstractions.</p>
+<div class="mt-6 pt-4 border-t border-hairline flex flex-wrap gap-2 font-mono text-[11px] text-slate-subtle">
+<span class="px-2 py-1 bg-[#060709]/80 border border-hairline">TypeScript</span>
+<span class="px-2 py-1 bg-[#060709]/80 border border-hairline">React 18 / 19</span>
+<span class="px-2 py-1 bg-[#060709]/80 border border-hairline">Document PiP API</span>
+<span class="px-2 py-1 bg-[#060709]/80 border border-hairline">ResizeObserver</span>
+</div>
+<div class="mt-8 flex items-center justify-between pt-4 border-t border-hairline text-xs font-mono">
+<a class="text-amber-tactile hover:text-amber-soft flex items-center space-x-1.5" href="#sandbox">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="terminal" aria-hidden="true" class="lucide lucide-terminal w-3.5 h-3.5"><path d="M12 19h8"></path><path d="m4 17 6-6-6-6"></path></svg>
+<span>TRY IN SANDBOX</span>
+</a>
+<a class="text-slate-subtle hover:text-slate-bright flex items-center space-x-1" href="https://github.com/saurabhshakya" rel="noopener noreferrer" target="_blank">
+<span>GITHUB REPO</span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-up-right" aria-hidden="true" class="lucide lucide-arrow-up-right w-3.5 h-3.5"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg>
+</a>
+</div>
+</article>
+<!-- PROJECT 02: LENDER PRICE ENGINE -->
+<article class="project-item reactive-surface p-8 border border-hairline group hover:border-amber-tactile/50 rounded-none relative" data-category="enterprise">
+<div class="screw absolute top-3 left-3"></div>
+<div class="screw absolute top-3 right-3"></div>
+<div class="screw absolute bottom-3 left-3"></div>
+<div class="screw absolute bottom-3 right-3"></div>
+<div class="flex items-center justify-between text-xs font-mono text-slate-subtle mb-4">
+<span class="px-2 py-0.5 bg-cyan-spectral/10 text-cyan-spectral border border-cyan-spectral/30">MORTGAGE RUNTIME</span>
+<span class="text-[11px]">FINANCIAL SYSTEMS</span>
+</div>
+<h3 class="text-2xl sm:text-3xl font-sans font-bold text-slate-bright group-hover:text-amber-tactile transition-colors">
+          Lender Price Engine
+        </h3>
+<p class="mt-4 text-sm text-slate-muted leading-relaxed font-light">Worked alongside senior teammates on financial calculation pipelines for mortgage pricing. Learned a ton about query optimizations, grouping logic, and reducing execution wait times across 13k pricing rules.</p>
+<div class="mt-6 pt-4 border-t border-hairline flex flex-wrap gap-2 font-mono text-[11px] text-slate-subtle">
+<span class="px-2 py-1 bg-[#060709]/80 border border-hairline">Angular OnPush</span>
+<span class="px-2 py-1 bg-[#060709]/80 border border-hairline">Kotlin</span>
+<span class="px-2 py-1 bg-[#060709]/80 border border-hairline">Spring Boot</span>
+<span class="px-2 py-1 bg-[#060709]/80 border border-hairline">Fractional Indexing</span>
+</div>
+<div class="mt-8 flex items-center justify-between pt-4 border-t border-hairline text-xs font-mono"><span class="text-emerald-400">9 MIN → ~1 MIN WAIT TIME</span><span class="text-slate-subtle">ENTERPRISE COLLABORATION</span></div>
+</article>
+<!-- PROJECT 03: PHOX HEALTH LOGISTICS -->
+<article class="project-item reactive-surface p-8 border border-hairline group hover:border-amber-tactile/50 rounded-none relative" data-category="enterprise">
+<div class="screw absolute top-3 left-3"></div>
+<div class="screw absolute top-3 right-3"></div>
+<div class="screw absolute bottom-3 left-3"></div>
+<div class="screw absolute bottom-3 right-3"></div>
+<div class="flex items-center justify-between text-xs font-mono text-slate-subtle mb-4">
+<span class="px-2 py-0.5 bg-amber-tactile/10 text-amber-tactile border border-amber-tactile/20">HEALTHCARE DISPATCH</span>
+<span class="text-[11px]">OFFLINE-FIRST</span>
+</div>
+<h3 class="text-2xl sm:text-3xl font-sans font-bold text-slate-bright group-hover:text-amber-tactile transition-colors">
+          Phox Health Logistics
+        </h3>
+<p class="mt-4 text-sm text-slate-muted leading-relaxed font-light">Contributed to dispatch and routing tools across a shared codebase. Hands-on experience with offline-resilient state, Service Workers, and simplifying state with Zustand for low-connectivity environments.</p>
+<div class="mt-6 pt-4 border-t border-hairline flex flex-wrap gap-2 font-mono text-[11px] text-slate-subtle">
+<span class="px-2 py-1 bg-[#060709]/80 border border-hairline">React</span>
+<span class="px-2 py-1 bg-[#060709]/80 border border-hairline">Nx Monorepo</span>
+<span class="px-2 py-1 bg-[#060709]/80 border border-hairline">Zustand</span>
+<span class="px-2 py-1 bg-[#060709]/80 border border-hairline">Service Workers</span>
+</div>
+<div class="mt-8 flex items-center justify-between pt-4 border-t border-hairline text-xs font-mono"><span class="text-emerald-400">MONOREPO REFACTOR</span><span class="text-slate-subtle">DISPATCH TOOLING</span></div>
+</article>
+<!-- PROJECT 04: UNFOLD-MDX & NOTE-IT-DOWN -->
+<article class="project-item reactive-surface p-8 border border-hairline group hover:border-amber-tactile/50 rounded-none relative" data-category="local-first">
+<div class="screw absolute top-3 left-3"></div>
+<div class="screw absolute top-3 right-3"></div>
+<div class="screw absolute bottom-3 left-3"></div>
+<div class="screw absolute bottom-3 right-3"></div>
+<div class="flex items-center justify-between text-xs font-mono text-slate-subtle mb-4">
+<span class="px-2 py-0.5 bg-cyan-spectral/10 text-cyan-spectral border border-cyan-spectral/30">CLIENT TOOLING</span>
+<span class="text-[11px]">SECURITY &amp; PROSE</span>
+</div>
+<h3 class="text-2xl sm:text-3xl font-sans font-bold text-slate-bright group-hover:text-amber-tactile transition-colors">
+          Unfold-MDX &amp; Note-It-Down
+        </h3>
+<p class="mt-4 text-sm text-slate-muted leading-relaxed font-light">Small weekend explorations with markdown parsing, local encryption via Web Crypto API, and Chrome extensions to see how local-first tooling feels in practice.</p>
+<div class="mt-6 pt-4 border-t border-hairline flex flex-wrap gap-2 font-mono text-[11px] text-slate-subtle">
+<span class="px-2 py-1 bg-[#060709]/80 border border-hairline">Web Crypto API</span>
+<span class="px-2 py-1 bg-[#060709]/80 border border-hairline">MDX AST Parser</span>
+<span class="px-2 py-1 bg-[#060709]/80 border border-hairline">Chrome Extension</span>
+<span class="px-2 py-1 bg-[#060709]/80 border border-hairline">IndexedDB</span>
+</div>
+<div class="mt-8 flex items-center justify-between pt-4 border-t border-hairline text-xs font-mono"><span class="text-amber-tactile">WEEKEND EXPERIMENT</span><span class="text-slate-subtle">LOCAL STORAGE</span></div>
+</article>
+</div>
+</section>
+<!-- SECTION 02: INTERACTIVE PIP-IT-UP SANDBOX -->
+<section class="relative py-28 px-6 sm:px-10 max-w-7xl mx-auto" id="sandbox">
+<div class="reveal-node border-b border-hairline pb-8 mb-12 is-revealed"><div class="text-amber-tactile font-mono text-xs uppercase tracking-widest mb-2">02 // A SMALL PLAYGROUND: PIP-IT-UP</div><h2 class="text-3xl sm:text-5xl font-sans font-bold uppercase tracking-tight text-slate-bright">Interactive Test Bench</h2><p class="text-sm text-slate-muted font-light mt-2 max-w-xl">An interactive test bench for the Document Picture-in-Picture library I've been tinkering with. Try adding tasks and undocking the widget.</p></div>
+<!-- Hardware enclosure wrapper -->
+<div class="reveal-node reactive-surface p-6 sm:p-10 border border-hairline shadow-2xl relative is-revealed">
+<div class="screw absolute top-4 left-4"></div>
+<div class="screw absolute top-4 right-4"></div>
+<div class="screw absolute bottom-4 left-4"></div>
+<div class="screw absolute bottom-4 right-4"></div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+<!-- Documentation and Code -->
+<div class="lg:col-span-6 space-y-6">
+<div class="text-xs font-mono text-amber-tactile uppercase tracking-wider flex items-center space-x-2">
+<span class="w-2 h-2 bg-amber-tactile"></span>
+<span>Document Picture-in-Picture Runtime</span>
+</div>
+<h3 class="text-2xl sm:text-3xl font-sans font-bold text-slate-bright leading-tight">
+            Decoupled windowing with persistent execution state.
+          </h3>
+<p class="text-sm text-slate-muted leading-relaxed font-light">Modern Chromium browsers let web pages open a floating desktop window for arbitrary web elements. I built <span class="text-slate-bright font-mono">@pip-it-up/react</span> to try smoothing over the boilerplate of copying styles and keeping input state uninterrupted.</p>
+<!-- Shell Command Box -->
+<div class="bg-[#060709]/80 border border-hairline p-4 font-mono text-xs">
+<div class="flex items-center justify-between text-slate-subtle text-[11px] pb-2 border-b border-hairline mb-3">
+<span>PACKAGE MANAGER INSTALLATION</span>
+<button class="text-amber-tactile hover:text-amber-soft flex items-center space-x-1" onclick="navigator.clipboard.writeText('npm install @pip-it-up/react @pip-it-up/core'); showCopyToast();">
+<span>COPY</span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="copy" aria-hidden="true" class="lucide lucide-copy w-3 h-3"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+</button>
+</div>
+<div class="flex items-center space-x-3 text-slate-bright">
+<span class="text-amber-tactile">$</span>
+<code>npm install @pip-it-up/react @pip-it-up/core</code>
+</div>
+</div>
+<!-- Code Snippet -->
+<div class="bg-[#060709]/80 border border-hairline p-4 font-mono text-xs text-slate-bright space-y-1">
+<span class="text-slate-subtle text-[11px] uppercase tracking-wider block mb-2">// Minimal Integration</span>
+<div><span class="text-cyan-spectral">import</span> { PipPortal, usePip } <span class="text-cyan-spectral">from</span> <span class="text-amber-tactile">'@pip-it-up/react'</span>;</div>
+<div class="pt-2"><span class="text-slate-subtle">&lt;</span><span class="text-amber-tactile">PipPortal</span> title=<span class="text-emerald-300">"Task Monitor"</span><span class="text-slate-subtle">&gt;</span></div>
+<div class="pl-4"><span class="text-slate-subtle">&lt;</span><span class="text-slate-bright">InteractiveTaskMonitor</span> /<span class="text-slate-subtle">&gt;</span></div>
+<div><span class="text-slate-subtle">&lt;/</span><span class="text-amber-tactile">PipPortal</span><span class="text-slate-subtle">&gt;</span></div>
+</div>
+</div>
+<!-- Interactive Task Widget -->
+<div class="lg:col-span-6" id="pip-sandbox-container">
+<div class="p-6 bg-[#060709]/90 border border-hairline shadow-inner relative" id="pip-widget-inner">
+<div class="flex items-center justify-between border-b border-hairline pb-4 mb-4 text-xs font-mono">
+<div class="flex items-center space-x-2">
+<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+<span class="font-bold text-slate-bright">LIVE TASK MONITOR</span>
+</div>
+<span class="text-slate-subtle text-[11px]" id="pip-window-status">IN-PAGE RUNTIME</span>
+</div>
+<!-- Task Input -->
+<form class="flex gap-2 mb-4" id="sandbox-task-form" onsubmit="handleAddTask(event)">
+<input class="flex-1 bg-[#0e1118] border border-hairline text-xs font-mono text-slate-bright px-3 py-2.5 focus:border-amber-tactile focus:outline-none placeholder:text-slate-subtle" id="sandbox-input" placeholder="Type and press add..." required="" type="text">
+<button class="px-5 py-2.5 bg-amber-tactile hover:bg-amber-soft text-[#060709] font-mono text-xs font-bold uppercase transition-colors" type="submit">
+                + Add
+              </button>
+</form>
+<!-- Tasks list -->
+<ul class="space-y-2 font-mono text-xs mb-6 max-h-56 overflow-y-auto pr-1" id="sandbox-tasks">
+<li class="p-3 bg-[#0d0f14] border border-hairline flex items-center justify-between">
+<label class="flex items-center space-x-3 cursor-pointer">
+<input checked="" class="rounded-none bg-black border-hairline text-amber-tactile focus:ring-0" onchange="toggleTaskState(this)" type="checkbox">
+<span class="line-through text-slate-subtle">Audit production bundle tree-shaking</span>
+</label>
+<span class="text-[10px] text-emerald-400 font-mono">DONE</span>
+</li>
+<li class="p-3 bg-[#0d0f14] border border-hairline flex items-center justify-between">
+<label class="flex items-center space-x-3 cursor-pointer">
+<input class="rounded-none bg-black border-hairline text-amber-tactile focus:ring-0" onchange="toggleTaskState(this)" type="checkbox">
+<span class="text-slate-bright">Test Document PiP window style cloning</span>
+</label>
+<span class="text-[10px] text-amber-tactile font-mono">ACTIVE</span>
+</li>
+<li class="p-3 bg-[#0d0f14] border border-hairline flex items-center justify-between">
+<label class="flex items-center space-x-3 cursor-pointer">
+<input class="rounded-none bg-black border-hairline text-amber-tactile focus:ring-0" onchange="toggleTaskState(this)" type="checkbox">
+<span class="text-slate-bright">Profile 60fps WebGL backdrop on mobile</span>
+</label>
+<span class="text-[10px] text-slate-subtle font-mono">QUEUED</span>
+</li>
+</ul>
+<!-- Launch Button -->
+<button class="w-full py-3.5 bg-gradient-to-r from-amber-tactile to-amber-soft hover:from-amber-soft hover:to-amber-tactile text-[#060709] font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center space-x-2 transition-all shadow-md" id="pip-launch-btn" onclick="launchDocumentPip()">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="external-link" aria-hidden="true" class="lucide lucide-external-link w-4 h-4"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+<span>POP OUT TO DESKTOP (PICTURE-IN-PICTURE)</span>
+</button>
+<p class="text-[11px] font-mono text-slate-subtle mt-3 text-center">
+              Requires Chrome 116+ desktop. If unsupported, runs cleanly within the current layout.
+            </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 03: TECHNICAL MATRIX & RUNTIME STACK -->
+<section class="relative py-28 px-6 sm:px-10 max-w-7xl mx-auto" id="matrix">
+<div class="reveal-node border-b border-hairline pb-8 mb-12 is-revealed"><div class="text-amber-tactile font-mono text-xs uppercase tracking-widest mb-2">03 // STACK &amp; TOOLS I WORK WITH</div><h2 class="text-3xl sm:text-5xl font-sans font-bold uppercase tracking-tight text-slate-bright">Everyday Stack &amp; Areas of Interest</h2><p class="text-sm text-slate-muted font-light mt-2 max-w-xl">Technologies I regularly build with, comfortable patterns, and areas where I'm steadily deepening my understanding.</p></div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+<!-- 01: Client Engine -->
+<div class="reveal-node reactive-surface p-6 border border-hairline relative is-revealed" data-speed="0.04"><div class="screw absolute top-3 left-3"></div><div class="screw absolute top-3 right-3"></div><div class="text-[11px] font-mono text-amber-tactile mb-2">01 // FRONTEND &amp; BROWSER APIS</div><h3 class="text-lg font-sans font-bold text-slate-bright mb-1">What I Regularly Use</h3><p class="text-[11px] font-mono text-slate-subtle mb-4">Comfortable building daily</p><ul class="space-y-2.5 font-mono text-xs text-slate-muted"><li class="flex items-center space-x-2"><span class="w-1.5 h-1.5 bg-amber-tactile"></span><span>TypeScript &amp; React (Hooks, Context)</span></li><li class="flex items-center space-x-2"><span class="w-1.5 h-1.5 bg-amber-tactile"></span><span>Angular (OnPush &amp; Signals)</span></li><li class="flex items-center space-x-2"><span class="w-1.5 h-1.5 bg-amber-tactile"></span><span>Tailwind CSS &amp; Clean Semantic HTML</span></li><li class="flex items-center space-x-2"><span class="w-1.5 h-1.5 bg-amber-tactile"></span><span>Document Picture-in-Picture API</span></li><li class="flex items-center space-x-2"><span class="w-1.5 h-1.5 bg-amber-tactile"></span><span>Basic WebGL &amp; Canvas shaders (exploring)</span></li></ul></div>
+<!-- 02: Backend & Distributed -->
+<div class="reveal-node reactive-surface p-6 border border-hairline relative is-revealed" data-speed="0.07"><div class="screw absolute top-3 left-3"></div><div class="screw absolute top-3 right-3"></div><div class="text-[11px] font-mono text-cyan-spectral mb-2">02 // BACKEND &amp; APIS</div><h3 class="text-lg font-sans font-bold text-slate-bright mb-1">Server-Side &amp; Services</h3><p class="text-[11px] font-mono text-slate-subtle mb-4">Practical service experience</p><ul class="space-y-2.5 font-mono text-xs text-slate-muted"><li class="flex items-center space-x-2"><span class="w-1.5 h-1.5 bg-cyan-spectral"></span><span>Kotlin &amp; Java (Spring Boot)</span></li><li class="flex items-center space-x-2"><span class="w-1.5 h-1.5 bg-cyan-spectral"></span><span>Node.js / Express microservices</span></li><li class="flex items-center space-x-2"><span class="w-1.5 h-1.5 bg-cyan-spectral"></span><span>REST APIs, WebSockets &amp; SSE</span></li><li class="flex items-center space-x-2"><span class="w-1.5 h-1.5 bg-cyan-spectral"></span><span>Basic Rust tooling (curious &amp; learning)</span></li><li class="flex items-center space-x-2"><span class="w-1.5 h-1.5 bg-cyan-spectral"></span><span>Async queues &amp; event handling</span></li></ul></div>
+<!-- 03: Data & Local-First -->
+<div class="reveal-node reactive-surface p-6 border border-hairline relative is-revealed" data-speed="0.10"><div class="screw absolute top-3 left-3"></div><div class="screw absolute top-3 right-3"></div><div class="text-[11px] font-mono text-emerald-400 mb-2">03 // DATABASES &amp; STATE</div><h3 class="text-lg font-sans font-bold text-slate-bright mb-1">Data &amp; Persistence</h3><p class="text-[11px] font-mono text-slate-subtle mb-4">State &amp; storage patterns</p><ul class="space-y-2.5 font-mono text-xs text-slate-muted"><li class="flex items-center space-x-2"><span class="w-1.5 h-1.5 bg-emerald-400"></span><span>PostgreSQL &amp; readable query design</span></li><li class="flex items-center space-x-2"><span class="w-1.5 h-1.5 bg-emerald-400"></span><span>SQLite &amp; IndexedDB browser storage</span></li><li class="flex items-center space-x-2"><span class="w-1.5 h-1.5 bg-emerald-400"></span><span>Zustand scoped client state</span></li><li class="flex items-center space-x-2"><span class="w-1.5 h-1.5 bg-emerald-400"></span><span>Fractional indexing for reorderable lists</span></li><li class="flex items-center space-x-2"><span class="w-1.5 h-1.5 bg-emerald-400"></span><span>Web Crypto for local encryption</span></li></ul></div>
+<!-- 04: Quality & Tooling -->
+<div class="reveal-node reactive-surface p-6 border border-hairline relative is-revealed" data-speed="0.13"><div class="screw absolute top-3 left-3"></div><div class="screw absolute top-3 right-3"></div><div class="text-[11px] font-mono text-slate-bright mb-2">04 // WORKFLOW &amp; QUALITY</div><h3 class="text-lg font-sans font-bold text-slate-bright mb-1">Dev Habits &amp; CI</h3><p class="text-[11px] font-mono text-slate-subtle mb-4">Practices I rely on</p><ul class="space-y-2.5 font-mono text-xs text-slate-muted"><li class="flex items-center space-x-2"><span class="w-1.5 h-1.5 bg-slate-bright"></span><span>Nx monorepos &amp; modular packages</span></li><li class="flex items-center space-x-2"><span class="w-1.5 h-1.5 bg-slate-bright"></span><span>Jest &amp; React Testing Library</span></li><li class="flex items-center space-x-2"><span class="w-1.5 h-1.5 bg-slate-bright"></span><span>Lighthouse performance checks</span></li><li class="flex items-center space-x-2"><span class="w-1.5 h-1.5 bg-slate-bright"></span><span>Bundle weight tracking &amp; code splitting</span></li><li class="flex items-center space-x-2"><span class="w-1.5 h-1.5 bg-slate-bright"></span><span>Honest PR reviews &amp; lint standards</span></li></ul></div>
+</div>
+</section>
+<!-- SECTION 04: CAREER CHRONICLE -->
+<section class="relative py-28 px-6 sm:px-10 max-w-7xl mx-auto" id="chronicle">
+<div class="reveal-node border-b border-hairline pb-8 mb-12 is-revealed"><div class="text-amber-tactile font-mono text-xs uppercase tracking-widest mb-2">04 // WORK EXPERIENCE</div><h2 class="text-3xl sm:text-5xl font-sans font-bold uppercase tracking-tight text-slate-bright">Career Journey</h2><p class="text-sm text-slate-muted font-light mt-2 max-w-xl">Real teams, real products, and the lessons learned along the way.</p></div>
+<!-- Career Accordion/Timeline -->
+<div class="space-y-6 relative">
+<!-- 01: Liftoff LLC -->
+<div class="reveal-node reactive-surface p-6 sm:p-8 border border-hairline group hover:border-amber-tactile/50 relative is-revealed">
+<div class="screw absolute top-3 left-3"></div>
+<div class="screw absolute top-3 right-3"></div>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-hairline pb-4 mb-4">
+<div>
+<div class="text-xs font-mono text-amber-tactile uppercase tracking-wider">CURRENT TENURE</div>
+<h3 class="text-xl sm:text-2xl font-sans font-bold text-slate-bright">Software Engineer</h3>
+<div class="text-xs font-mono text-slate-subtle mt-0.5">Liftoff LLC — Bengaluru, India</div>
+</div>
+<div class="text-xs font-mono text-amber-tactile bg-[#060709]/80 border border-hairline px-3 py-1 self-start sm:self-center">
+            DEC 2023 — PRESENT
+          </div>
+</div>
+<ul class="space-y-3 font-sans text-sm text-slate-muted leading-relaxed font-light"><li class="flex items-start space-x-3"><span class="text-amber-tactile font-mono mt-0.5 text-xs">▸</span><span>Collaborated on frontend features for an enterprise mortgage pricing engine used by institution clients such as JPMorgan Chase.</span></li><li class="flex items-start space-x-3"><span class="text-amber-tactile font-mono mt-0.5 text-xs">▸</span><span>Helped rework slow data evaluation loops in Angular and Kotlin, grouping 13,000 pricing rules to bring wait times from ~9 minutes down to ~1 minute.</span></li><li class="flex items-start space-x-3"><span class="text-amber-tactile font-mono mt-0.5 text-xs">▸</span><span>Worked on code splitting and route pre-fetching to shave weight off runtime bundles and speed up OnPush change detection cycles.</span></li><li class="flex items-start space-x-3"><span class="text-amber-tactile font-mono mt-0.5 text-xs">▸</span><span>Implemented fractional indexing for drag-and-drop table rows so reordering only updates a single record rather than shifting an entire batch.</span></li></ul>
+</div>
+<!-- 02: Neetable Technologies -->
+<div class="reveal-node reactive-surface p-6 sm:p-8 border border-hairline group hover:border-amber-tactile/50 relative is-revealed">
+<div class="screw absolute top-3 left-3"></div>
+<div class="screw absolute top-3 right-3"></div>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-hairline pb-4 mb-4">
+<div>
+<h3 class="text-xl sm:text-2xl font-sans font-bold text-slate-bright">Software Engineer</h3>
+<div class="text-xs font-mono text-slate-subtle mt-0.5">Neetable Technologies — Bengaluru, India</div>
+</div>
+<div class="text-xs font-mono text-cyan-spectral bg-[#060709]/80 border border-hairline px-3 py-1 self-start sm:self-center">
+            JAN 2023 — OCT 2023
+          </div>
+</div>
+<ul class="space-y-3 font-sans text-sm text-slate-muted leading-relaxed font-light"><li class="flex items-start space-x-3"><span class="text-cyan-spectral font-mono mt-0.5 text-xs">▸</span><span>Helped consolidate several separate React repositories into an Nx monorepo with shared UI components to reduce code duplication.</span></li><li class="flex items-start space-x-3"><span class="text-cyan-spectral font-mono mt-0.5 text-xs">▸</span><span>Reduced unnecessary re-renders across nested screens by moving shared context state into scoped Zustand stores.</span></li><li class="flex items-start space-x-3"><span class="text-cyan-spectral font-mono mt-0.5 text-xs">▸</span><span>Wrote Node.js scripts to generate and submit dynamic XML sitemaps to Google indexing APIs.</span></li></ul>
+</div>
+<!-- 03: Accenture -->
+<div class="reveal-node reactive-surface p-6 sm:p-8 border border-hairline group hover:border-amber-tactile/50 relative is-revealed">
+<div class="screw absolute top-3 left-3"></div>
+<div class="screw absolute top-3 right-3"></div>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-hairline pb-4 mb-4">
+<div>
+<h3 class="text-xl sm:text-2xl font-sans font-bold text-slate-bright">Application Development Associate</h3>
+<div class="text-xs font-mono text-slate-subtle mt-0.5">Accenture — Bengaluru, India</div>
+</div>
+<div class="text-xs font-mono text-slate-subtle bg-[#060709]/80 border border-hairline px-3 py-1 self-start sm:self-center">
+            JUN 2021 — OCT 2022
+          </div>
+</div>
+<ul class="space-y-3 font-sans text-sm text-slate-muted leading-relaxed font-light"><li class="flex items-start space-x-3"><span class="text-slate-subtle font-mono mt-0.5 text-xs">▸</span><span>Helped diagnose and fix cross-browser UI glitches and improve keyboard accessibility across client portals.</span></li><li class="flex items-start space-x-3"><span class="text-slate-subtle font-mono mt-0.5 text-xs">▸</span><span>Assisted in integrating automated Lighthouse audits into CI builds to catch performance dips early.</span></li></ul>
+</div>
+<!-- 04: BNP Paribas -->
+<div class="reveal-node reactive-surface p-6 sm:p-8 border border-hairline group hover:border-amber-tactile/50 relative is-revealed">
+<div class="screw absolute top-3 left-3"></div>
+<div class="screw absolute top-3 right-3"></div>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-hairline pb-4 mb-4">
+<div>
+<h3 class="text-xl font-sans font-bold text-slate-bright">Software Engineering Intern</h3>
+<div class="text-xs font-mono text-slate-subtle mt-0.5">BNP Paribas — Mumbai, India</div>
+</div>
+<div class="text-xs font-mono text-slate-subtle bg-[#060709]/80 border border-hairline px-3 py-1 self-start sm:self-center">
+            JAN 2020 — JUN 2020
+          </div>
+</div>
+<p class="font-sans text-sm text-slate-muted leading-relaxed font-light">Worked with senior engineers on guided React onboarding flows for internal banking tools, and helped write and maintain Jest unit tests.</p>
+</div>
+</div>
+</section>
+<!-- SECTION 05: CONTACT & DISPATCH -->
+<section class="relative py-28 px-6 sm:px-10 max-w-7xl mx-auto" id="contact">
+<div class="reveal-node reactive-surface p-8 sm:p-14 border border-hairline shadow-2xl relative text-center is-revealed">
+<div class="screw absolute top-4 left-4"></div>
+<div class="screw absolute top-4 right-4"></div>
+<div class="screw absolute bottom-4 left-4"></div>
+<div class="screw absolute bottom-4 right-4"></div>
+<div class="max-w-2xl mx-auto space-y-6">
+<div class="inline-flex items-center space-x-2 text-xs font-mono uppercase tracking-widest text-amber-tactile"><span class="w-1.5 h-1.5 bg-amber-tactile"></span><span>OPEN TO NEW OPPORTUNITIES &amp; CHATS</span></div>
+<h2 class="text-3xl sm:text-5xl font-sans font-bold uppercase tracking-tight text-slate-bright">Let’s talk &amp; build together.</h2>
+<p class="text-base text-slate-muted leading-relaxed font-light">I'm always open to discussing new roles, learning from great engineering teams, or chatting about side projects. If you value steady improvement, honest code, and thoughtful collaboration, I'd love to connect.</p>
+<!-- Dispatch buttons -->
+<div class="pt-6 flex flex-col sm:flex-row items-center justify-center gap-4 text-xs font-mono">
+<a class="w-full sm:w-auto px-8 py-4 bg-amber-tactile hover:bg-amber-soft text-[#060709] font-bold uppercase tracking-wider transition-all duration-200 flex items-center justify-center space-x-2 shadow-lg" href="mailto:saurabhshakya.dev@gmail.com"><i class="w-4 h-4" data-lucide="mail"></i><span>SAY HELLO: SAURABHSHAKYA.DEV@GMAIL.COM</span></a>
+<button class="w-full sm:w-auto px-6 py-4 bg-[#060709]/80 hover:bg-surface-elevated border border-hairline text-slate-bright uppercase tracking-wider flex items-center justify-center space-x-2 transition-colors" onclick="navigator.clipboard.writeText('saurabhshakya.dev@gmail.com'); showCopyToast();">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="copy" aria-hidden="true" class="lucide lucide-copy w-4 h-4 text-cyan-spectral"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+<span>Copy Address</span>
+</button>
+</div>
+<!-- Telemetry meta -->
+<div class="pt-8 flex flex-wrap justify-center items-center gap-4 text-xs font-mono text-slate-subtle border-t border-hairline mt-8">
+<span class="flex items-center space-x-1.5">
+<span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+<span>Typical reply within 24h</span>
+</span>
+<span>•</span>
+<span>Open to relocation &amp; distributed teams</span>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- COLOPHON FOOTER -->
+<footer class="relative z-10 border-t border-hairline bg-[#060709]/90 py-10 px-6 sm:px-10 text-xs font-mono text-slate-subtle">
+<div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+<div class="flex items-center space-x-3">
+<span class="text-slate-bright font-semibold">SAURABH SHAKYA</span>
+<span>© 2025</span>
+<span class="text-hairline">/</span>
+<span>MONOGRAPH EDITION</span>
+</div>
+<div class="flex items-center space-x-6 text-[11px] uppercase tracking-wider">
+<a class="hover:text-amber-tactile transition-colors" href="https://github.com/saurabhshakya" rel="noopener noreferrer" target="_blank">GitHub</a>
+<a class="hover:text-amber-tactile transition-colors" href="https://linkedin.com/in/saurabh-shakya" rel="noopener noreferrer" target="_blank">LinkedIn</a>
+<a class="hover:text-amber-tactile transition-colors" href="mailto:saurabhshakya.dev@gmail.com">Email</a>
+<a class="text-slate-bright hover:text-amber-tactile transition-colors flex items-center space-x-1" href="#hero">
+<span>TOP</span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-up" aria-hidden="true" class="lucide lucide-arrow-up w-3.5 h-3.5"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg>
+</a>
+</div>
+</div>
+</footer>
+<!-- COPY TOAST NOTIFICATION -->
+<div class="fixed bottom-6 left-6 z-50 bg-[#0d1017] border border-amber-tactile/60 text-slate-bright px-4 py-2.5 font-mono text-xs shadow-2xl flex items-center space-x-2 translate-y-16 opacity-0 transition-all duration-300 pointer-events-none" id="copy-toast">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check" aria-hidden="true" class="lucide lucide-check w-3.5 h-3.5 text-amber-tactile"><path d="M20 6 9 17l-5-5"></path></svg>
+<span>Copied to clipboard.</span>
+</div>
+<!-- SCRIPTS: MOTION, PARALLAX, PIP SANDBOX & TAB FILTER -->
+<script>
+  // Initialize Lucide icons
+  lucide.createIcons();
+
+  // 1. Mouse Tracking for Caustic Highlights on Reactive Cards
+  const cards = document.querySelectorAll('.reactive-surface');
+  window.addEventListener('mousemove', (e) => {
+    document.documentElement.style.setProperty('--cursor-x', `${e.clientX}px`);
+    document.documentElement.style.setProperty('--cursor-y', `${e.clientY}px`);
+
+    cards.forEach((card) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      card.style.setProperty('--card-mouse-x', `${x}px`);
+      card.style.setProperty('--card-mouse-y', `${y}px`);
+    });
+  });
+
+  // 2. Parallax Scrolling & Velocity/Direction Detection
+  let lastScrollY = window.scrollY;
+  const progressBar = document.getElementById('scroll-progress');
+  const scrollDirectionTag = document.getElementById('scroll-direction-tag');
+  const scrollPercentTag = document.getElementById('scroll-percent-tag');
+  const scrollSectionTag = document.getElementById('scroll-section-tag');
+  const parallaxNodes = document.querySelectorAll('[data-speed]');
+
+  function onScroll() {
+    const currentScrollY = window.scrollY;
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = maxScroll > 0 ? (currentScrollY / maxScroll) : 0;
+
+    // Update progress bar
+    if (progressBar) {
+      progressBar.style.transform = `scaleX(${progress})`;
+    }
+
+    // Scroll percentage
+    if (scrollPercentTag) {
+      scrollPercentTag.textContent = `${Math.min(100, Math.round(progress * 100))}%`;
+    }
+
+    // Scroll Direction
+    if (scrollDirectionTag) {
+      if (Math.abs(currentScrollY - lastScrollY) > 2) {
+        if (currentScrollY > lastScrollY) {
+          scrollDirectionTag.textContent = 'SCROLLING DOWN ↓';
+        } else {
+          scrollDirectionTag.textContent = 'SCROLLING UP ↑';
+        }
+      }
+    }
+
+    // Parallax displacement
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReducedMotion) {
+      parallaxNodes.forEach((node) => {
+        const speed = parseFloat(node.getAttribute('data-speed')) || 0;
+        const offset = currentScrollY * speed;
+        node.style.transform = `translate3d(0, ${offset}px, 0)`;
+      });
+    }
+
+    lastScrollY = currentScrollY;
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // 3. Section Indicator IntersectionObserver
+  const sections = document.querySelectorAll('section[id]');
+  const sectionObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && scrollSectionTag) {
+        const id = entry.target.id.toUpperCase();
+        scrollSectionTag.textContent = id;
+      }
+    });
+  }, { threshold: 0.3 });
+
+  sections.forEach(sec => sectionObserver.observe(sec));
+
+  // 4. Reveal Animation IntersectionObserver
+  const revealNodes = document.querySelectorAll('.reveal-node');
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-revealed');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  revealNodes.forEach(node => revealObserver.observe(node));
+
+  // 5. Bengaluru Local Time Clock
+  function updateTime() {
+    const timeElem = document.getElementById('bengaluru-time');
+    if (timeElem) {
+      const options = { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+      timeElem.textContent = `BLR ${new Intl.DateTimeFormat('en-GB', options).format(new Date())} IST`;
+    }
+  }
+  setInterval(updateTime, 1000);
+  updateTime();
+
+  // 6. Interactive Tab Filter for Works
+  const filterTabs = document.querySelectorAll('.filter-tab');
+  const projectItems = document.querySelectorAll('.project-item');
+
+  filterTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      filterTabs.forEach(t => {
+        t.className = 'filter-tab px-3 py-1.5 text-slate-subtle hover:text-slate-bright transition-all duration-200';
+      });
+      tab.className = 'filter-tab px-3 py-1.5 bg-amber-tactile text-[#060709] font-semibold transition-all duration-200';
+
+      const filter = tab.getAttribute('data-filter');
+
+      projectItems.forEach(item => {
+        const category = item.getAttribute('data-category');
+        if (filter === 'all' || category === filter) {
+          item.classList.remove('hidden-item');
+        } else {
+          item.classList.add('hidden-item');
+        }
+      });
+    });
+  });
+
+  // 7. Interactive Pip-It-Up Sandbox Logic
+  function handleAddTask(e) {
+    e.preventDefault();
+    const input = document.getElementById('sandbox-input');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const list = document.getElementById('sandbox-tasks');
+    const li = document.createElement('li');
+    li.className = 'p-3 bg-[#0d0f14] border border-hairline flex items-center justify-between transition-all';
+    li.innerHTML = `
+      <label class="flex items-center space-x-3 cursor-pointer">
+        <input type="checkbox" class="rounded-none bg-black border-hairline text-amber-tactile focus:ring-0" onchange="toggleTaskState(this)"/>
+        <span class="text-slate-bright">${text}</span>
+      </label>
+      <span class="text-[10px] text-amber-tactile font-mono">NEW</span>
+    `;
+    list.prepend(li);
+    input.value = '';
+  }
+
+  function toggleTaskState(checkbox) {
+    const textSpan = checkbox.nextElementSibling;
+    const badge = checkbox.closest('li').querySelector('span:last-child');
+    if (checkbox.checked) {
+      textSpan.classList.add('line-through', 'text-slate-subtle');
+      textSpan.classList.remove('text-slate-bright');
+      badge.textContent = 'DONE';
+      badge.className = 'text-[10px] text-emerald-400 font-mono';
+    } else {
+      textSpan.classList.remove('line-through', 'text-slate-subtle');
+      textSpan.classList.add('text-slate-bright');
+      badge.textContent = 'ACTIVE';
+      badge.className = 'text-[10px] text-amber-tactile font-mono';
+    }
+  }
+
+  // Native Document PiP Launcher
+  let currentPipWindow = null;
+  async function launchDocumentPip() {
+    if ('documentPictureInPicture' in window) {
+      try {
+        const pipWindow = await window.documentPictureInPicture.requestWindow({
+          width: 380,
+          height: 520,
+        });
+
+        // Clone current stylesheets so Pip window inherits styling
+        [...document.styleSheets].forEach((sheet) => {
+          try {
+            const rules = [...sheet.cssRules].map((r) => r.cssText).join('');
+            const style = document.createElement('style');
+            style.textContent = rules;
+            pipWindow.document.head.appendChild(style);
+          } catch (e) {
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.type = sheet.type;
+            link.media = sheet.media;
+            link.href = sheet.href;
+            pipWindow.document.head.appendChild(link);
+          }
+        });
+
+        // Move the widget inside PiP
+        const widget = document.getElementById('pip-widget-inner');
+        const placeholder = document.createElement('div');
+        placeholder.id = 'pip-placeholder';
+        placeholder.className = 'p-8 border border-dashed border-hairline text-center text-xs font-mono text-slate-subtle';
+        placeholder.innerHTML = '⚡ Task Monitor is currently detached in Picture-in-Picture window.';
+        widget.parentNode.insertBefore(placeholder, widget);
+
+        pipWindow.document.body.style.backgroundColor = '#060709';
+        pipWindow.document.body.style.color = '#ECEFF4';
+        pipWindow.document.body.style.padding = '12px';
+        pipWindow.document.body.appendChild(widget);
+
+        document.getElementById('pip-window-status').textContent = 'DETACHED (PiP)';
+        document.getElementById('pip-launch-btn').style.display = 'none';
+
+        pipWindow.addEventListener('pagehide', () => {
+          const originalContainer = document.getElementById('pip-sandbox-container');
+          const ph = document.getElementById('pip-placeholder');
+          if (ph) ph.remove();
+          originalContainer.appendChild(widget);
+          document.getElementById('pip-window-status').textContent = 'IN-PAGE RUNTIME';
+          document.getElementById('pip-launch-btn').style.display = 'flex';
+          lucide.createIcons();
+        });
+
+      } catch (err) {
+        showCopyToast('PiP window closed or access cancelled.');
+      }
+    } else {
+      showCopyToast('Document PiP is active on Chromium desktop. Falling back smoothly.');
+    }
+  }
+
+  // Toast feedback utility
+  function showCopyToast(customMsg) {
+    const toast = document.getElementById('copy-toast');
+    if (!toast) return;
+    if (customMsg) {
+      toast.querySelector('span').textContent = customMsg;
+    } else {
+      toast.querySelector('span').textContent = 'Copied to clipboard.';
+    }
+    toast.classList.remove('translate-y-16', 'opacity-0');
+    setTimeout(() => {
+      toast.classList.add('translate-y-16', 'opacity-0');
+    }, 2800);
+  }
+</script>
+
+
+</body></html>

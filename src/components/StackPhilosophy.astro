@@ -1,0 +1,123 @@
+---
+import { careerChronicle } from '../data/portfolio';
+
+const METRIC_TOKENS = [
+  '89% (9 min to ~1 min)',
+  '240 MB to ~3 MB',
+  '18 REST API endpoints',
+  '4 pricing-accuracy defects',
+  '48% reduction in bundle size',
+  'top-5 US banks',
+  '3 repositories',
+  '30+',
+];
+
+const TECH_TOKENS = [
+  'Angular, TypeScript, Kotlin, Spring Boot, Java, and MongoDB',
+  'Angular and Kotlin',
+  'Concession Management',
+  'role-based access control (RBAC)',
+  'Angular change detection',
+  'route-level lazy loading',
+  'component-level memoization',
+  'Nx monorepo',
+  'Zustand stores',
+  'Service Worker',
+  'Node.js',
+  'Lighthouse and accessibility audits',
+  'Jest and React Testing Library',
+  'React',
+];
+
+const METRIC_SET = new Set(METRIC_TOKENS);
+const TECH_SET = new Set(TECH_TOKENS);
+const IMPACT_REGEX = new RegExp(
+  `(${[...METRIC_TOKENS, ...TECH_TOKENS].map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`,
+  'g'
+);
+
+function splitHighlights(text: string) {
+  return text.split(IMPACT_REGEX).filter(Boolean).map((part) => ({
+    text: part,
+    kind: METRIC_SET.has(part) ? 'metric' : TECH_SET.has(part) ? 'tech' : 'plain',
+  }));
+}
+---
+
+<section 
+  id="matrix" 
+  class="relative py-24 md:py-32 px-5 md:px-8 xl:px-12 border-b border-[#1B1E26] max-w-7xl mx-auto w-full"
+  aria-label="Experience"
+>
+  <!-- Section Title -->
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#1B1E26] pb-8 mb-12">
+    <div>
+      <div class="text-[#E0A86B] font-mono text-base sm:text-lg uppercase tracking-[0.15em] font-medium mb-2">
+        04 // EXPERIENCE
+      </div>
+      <h2 class="font-serif text-3xl sm:text-5xl font-normal tracking-[-0.02em] text-[#ECEFF4]">
+        Experience
+      </h2>
+      <p class="font-sans text-sm text-[#8E929E] font-light mt-2 max-w-2xl">
+        Roles, production systems, and lessons from working on real engineering teams.
+      </p>
+    </div>
+
+    <div class="font-mono text-[10px] text-[#34D399] uppercase tracking-wider">
+      MOST RECENT FIRST
+    </div>
+  </div>
+
+  <!-- Experience Timeline -->
+  <div class="space-y-6">
+    {careerChronicle.map((item) => (
+      <div class="reactive-surface p-6 sm:p-8 border border-[#1B1E26] relative">
+        <!-- Screws -->
+        <div class="screw absolute top-3 left-3"></div>
+        <div class="screw absolute top-3 right-3"></div>
+        <div class="screw absolute bottom-3 left-3"></div>
+        <div class="screw absolute bottom-3 right-3"></div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#1B1E26] pb-4 mb-4">
+          <div>
+            {item.current && (
+              <span class="text-[10px] font-mono text-[#E0A86B] uppercase tracking-wider block mb-1">
+                CURRENT TENURE
+              </span>
+            )}
+            <h3 class="font-serif text-xl sm:text-2xl font-normal text-[#ECEFF4]">
+              {item.role}
+            </h3>
+            <div class="font-mono text-xs text-[#8E929E] mt-0.5">
+              <span class="text-[#ECEFF4] font-medium">{item.company}</span>
+            </div>
+          </div>
+
+          <div class="font-mono text-xs text-[#E0A86B] bg-[#060709] border border-[#1B1E26] px-3 py-1 self-start sm:self-center shrink-0">
+            {item.period}
+          </div>
+        </div>
+
+        <!-- Highlights -->
+        <ul class="space-y-2.5 font-sans text-xs sm:text-sm text-[#8E929E] font-light leading-relaxed">
+          {item.highlights.map(hl => (
+            <li class="flex items-start space-x-2.5">
+              <span class="text-[#E0A86B] font-mono mt-0.5 text-xs">▸</span>
+              <span>
+                {splitHighlights(hl).map((seg) =>
+                  seg.kind === 'metric' ? (
+                    <span class="text-[#E0A86B] font-medium">{seg.text}</span>
+                  ) : seg.kind === 'tech' ? (
+                    <strong class="text-[#ECEFF4] font-medium">{seg.text}</strong>
+                  ) : (
+                    seg.text
+                  )
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</section>

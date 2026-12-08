@@ -1,0 +1,67 @@
+---
+// A real <video> with native controls. preload="none" means the browser downloads only the
+// small poster until the visitor presses play, so the page stays fast. The overlay is just a
+// big play button that starts it; the native controls handle everything after that.
+interface Props {
+  src: string;
+  poster: string;
+  title: string;
+  caption?: string;
+  credit?: string;
+}
+const { src, poster, title, caption, credit } = Astro.props;
+---
+
+<figure class="project-video space-y-2">
+  <div class="relative aspect-video w-full bg-[#060709] border border-[#1B1E26] overflow-hidden">
+    <video
+      class="absolute inset-0 w-full h-full bg-[#060709] object-contain"
+      controls
+      playsinline
+      preload="none"
+      poster={poster}
+      width="1280"
+      height="720"
+      aria-label={`${title} demo video`}
+    >
+      <source src={src} type="video/mp4" />
+      Your browser can't play this video.
+    </video>
+
+    <!-- Play cue: hides as soon as playback starts -->
+    <div class="project-video-cue absolute inset-0 pointer-events-none flex items-center justify-center transition-opacity duration-500">
+      <span class="absolute inset-0 bg-gradient-to-t from-[#060709]/70 via-transparent to-transparent"></span>
+      <button type="button" class="project-video-play relative pointer-events-auto flex items-center gap-3 px-5 py-3 min-h-[44px] bg-[#060709]/80 backdrop-blur-sm border border-[#E0A86B]/60 text-[#E0A86B] hover:bg-[#E0A86B] hover:text-[#060709] transition-colors duration-300 font-mono text-xs uppercase tracking-[0.15em] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E0A86B]" aria-label={`Play ${title} demo video`}>
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"></path></svg>
+        <span>Play demo</span>
+      </button>
+    </div>
+  </div>
+  {(caption || credit) && (
+    <figcaption class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[10px] text-[#6E717A] uppercase tracking-wider">
+      <span>{caption}</span>
+      {credit && <span class="normal-case tracking-normal">{credit}</span>}
+    </figcaption>
+  )}
+</figure>
+
+<script>
+  function initProjectVideos() {
+    document.querySelectorAll<HTMLElement>('.project-video').forEach((fig) => {
+      if (fig.dataset.bound) return;
+      fig.dataset.bound = '1';
+      const video = fig.querySelector('video');
+      const cue = fig.querySelector<HTMLElement>('.project-video-cue');
+      if (!video || !cue) return;
+      const setCue = (show: boolean) => {
+        cue.style.opacity = show ? '1' : '0';
+        cue.style.visibility = show ? 'visible' : 'hidden';
+      };
+      cue.querySelector('.project-video-play')?.addEventListener('click', () => { video.play().catch(() => {}); });
+      video.addEventListener('play', () => setCue(false));
+      video.addEventListener('ended', () => setCue(true));
+    });
+  }
+  document.addEventListener('astro:page-load', initProjectVideos);
+  initProjectVideos();
+</script>

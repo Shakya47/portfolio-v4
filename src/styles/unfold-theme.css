@@ -1,0 +1,177 @@
+/* Unfold-MDX demo, tuned to the monograph theme: obsidian surfaces, hairline
+   borders, square corners, amber highlights, mono controls. Scoped to .unfold-themed
+   and loaded after @unfold-mdx/react/theme.css so it wins on specificity. */
+
+.unfold-themed {
+  --unfold-prose-color: #ECEFF4;
+  --unfold-prose-muted: #6E717A;
+  --unfold-code-bg: #060709;
+  --unfold-code-border: #1B1E26;
+  --unfold-code-text: #C9CEDA;
+  --unfold-highlight: rgba(224, 168, 107, 0.55);
+  --unfold-highlight-bg: rgba(224, 168, 107, 0.07);
+  --unfold-btn-bg: #0D0F14;
+  --unfold-btn-border: #1B1E26;
+  --unfold-btn-text: #ECEFF4;
+  --unfold-btn-hover-bg: #12141C;
+  --unfold-dot-bg: #232732;
+  --unfold-dot-active: #E0A86B;
+}
+
+.unfold-themed [data-unfold-root] {
+  gap: 20px;
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+.unfold-themed [data-unfold-panes] { gap: 28px; }
+
+/* Prose: calm, light-weight, like the rest of the site's body copy */
+.unfold-themed [data-unfold-pane="prose"] {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 300;
+  line-height: 1.85;
+  color: #8E929E;
+  padding: 2px 0;
+}
+
+.unfold-themed [data-sentence="equal"] { color: #8E929E; }
+
+.unfold-themed [data-sentence="added"] {
+  color: #ECEFF4;
+  border: 1px solid var(--unfold-highlight);
+  border-radius: 0;
+  padding: 0 4px;
+  background: var(--unfold-highlight-bg);
+}
+
+/* Code pane: square, hairline, mono */
+.unfold-themed [data-unfold-pane="code"] {
+  border: 1px solid #1B1E26;
+  border-radius: 0;
+  background: #060709;
+}
+
+.unfold-themed [data-unfold-pane="code"] pre {
+  background: transparent !important;
+  padding: 14px 16px;
+}
+
+.unfold-themed [data-unfold-pane="code"] code {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  line-height: 1.7;
+}
+
+.unfold-themed [data-code-line="added"],
+.unfold-themed [data-code-line="changed"] {
+  border: 1px solid var(--unfold-highlight);
+  border-radius: 0;
+  background: var(--unfold-highlight-bg);
+}
+
+.unfold-themed [data-code-line="equal"] { border-radius: 0; }
+
+/* Controls: same voice as the site's mono buttons */
+.unfold-themed [data-unfold-controls] { gap: 14px; }
+
+.unfold-themed [data-unfold-controls] > button {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: 0;
+  background: #0D0F14;
+  border: 1px solid #1B1E26;
+  color: #ECEFF4;
+  transition: border-color 0.3s ease, color 0.3s ease, background-color 0.3s ease;
+}
+
+.unfold-themed [data-unfold-controls] > button:hover:not([aria-disabled="true"]) {
+  background: #12141C;
+  border-color: rgba(224, 168, 107, 0.6);
+  color: #E0A86B;
+}
+
+.unfold-themed [data-unfold-controls] > button:focus-visible {
+  outline: 1px solid #E0A86B;
+  outline-offset: 2px;
+}
+
+.unfold-themed [data-unfold-controls] > button[aria-disabled="true"] { opacity: 0.3; }
+
+/* Indicators: squares, like the waypoint dock */
+.unfold-themed [data-unfold-indicators] { gap: 8px; }
+
+.unfold-themed [data-unfold-dot] {
+  width: 8px;
+  height: 8px;
+  border-radius: 0;
+  background: #232732;
+}
+
+.unfold-themed [data-unfold-dot]:hover { background: #6E717A; }
+
+.unfold-themed [data-unfold-dot][data-active="true"] {
+  background: #E0A86B;
+  box-shadow: 0 0 8px rgba(224, 168, 107, 0.45);
+  transform: none;
+}
+
+.unfold-themed [data-enter="true"] { animation: unfold-enter-gold 0.5s ease-out; }
+
+/* Visual diagrams & slots */
+.unfold-themed [data-unfold-root][data-grid-layout="auto"][data-orientation="horizontal"] > [data-unfold-panes]:has(> [data-unfold-pane="slot"]) > [data-unfold-pane="prose"] {
+  flex: var(--unfold-ratio, 0.52);
+  width: auto;
+  min-width: 0;
+}
+
+.unfold-themed [data-unfold-root][data-grid-layout="auto"][data-orientation="horizontal"] > [data-unfold-panes] > [data-unfold-pane="slot"] {
+  flex: calc(1 - var(--unfold-ratio, 0.52));
+  min-width: 0;
+}
+
+.unfold-themed [data-unfold-pane="slot"] {
+  border: 1px solid #1B1E26;
+  background: #060709;
+  padding: 16px;
+}
+
+.unfold-themed [data-unfold-resizer] {
+  background: #1B1E26;
+}
+
+.unfold-themed [data-unfold-resizer]:hover,
+.unfold-themed [data-unfold-resizer][data-dragging="true"] {
+  background: #E0A86B;
+}
+
+.unfold-themed [data-unfold-visual-highlight="true"] {
+  outline: none;
+  filter: drop-shadow(0 0 8px rgba(224, 168, 107, 0.55));
+}
+
+.unfold-themed svg [data-unfold-visual-highlight="true"] rect,
+.unfold-themed svg [data-unfold-visual-highlight="true"] path,
+.unfold-themed svg [data-unfold-visual-highlight="true"] line,
+.unfold-themed svg [data-unfold-visual-highlight="true"] circle,
+.unfold-themed svg rect[data-unfold-visual-highlight="true"],
+.unfold-themed svg path[data-unfold-visual-highlight="true"],
+.unfold-themed svg line[data-unfold-visual-highlight="true"] {
+  stroke: #E0A86B !important;
+  stroke-width: 2px;
+}
+
+.unfold-themed svg [data-unfold-visual-highlight="true"] text,
+.unfold-themed svg text[data-unfold-visual-highlight="true"] {
+  fill: #E0A86B !important;
+}
+
+@keyframes unfold-enter-gold {
+  0%   { background-color: rgba(224, 168, 107, 0.14); }
+  100% { background-color: transparent; }
+}

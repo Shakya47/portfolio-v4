@@ -1,0 +1,136 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SocialLinks from '../../components/SocialLinks.astro';
+import ZeroKnowledgeSyncWalkthrough from '../../components/walkthroughs/ZeroKnowledgeSyncWalkthrough.tsx';
+---
+
+<Layout 
+  title="Server-Blind Sync Layer — Web Crypto & Zero-Knowledge Architecture" 
+  description="Case study: designing a server-blind, end-to-end encrypted sync layer using browser Web Crypto APIs and edge workers."
+>
+  <!-- Nav -->
+  <nav class="sticky top-0 z-40 bg-[#060709]/80 backdrop-blur-md border-b border-[#1B1E26] px-5 md:px-8 py-4 flex items-center justify-between text-xs font-mono">
+    <a 
+      href="/#projects" data-back-to-portfolio 
+      class="text-[#ECEFF4] hover:text-[#E0A86B] flex items-center space-x-2 transition-colors uppercase tracking-wider"
+    >
+      <span aria-hidden="true">←</span>
+      <span>BACK TO PORTFOLIO</span>
+    </a>
+    <div class="flex items-center gap-4">
+      <div class="hidden md:flex items-center space-x-3 text-[11px] text-[#6E717A]">
+        <span class="w-1.5 h-1.5 bg-[#34D399] shadow-[0_0_8px_#34D399]"></span>
+        <span>INDEX [ 06 ] // CRYPTOGRAPHY &amp; EDGE</span>
+      </div>
+      <SocialLinks size="sm" />
+    </div>
+  </nav>
+
+  <main class="w-full min-w-0 max-w-4xl mx-auto px-5 py-12 md:py-20 font-sans space-y-16">
+    <!-- Header -->
+    <header class="space-y-4 border-b border-[#1B1E26] pb-10">
+      <div class="flex flex-wrap gap-2 font-mono text-[11px]">
+        <span class="px-2.5 py-0.5 bg-[#0D0F14] border border-[#1B1E26] text-[#E0A86B] uppercase tracking-wider">
+          CRYPTOGRAPHY
+        </span>
+        <span class="px-2.5 py-0.5 bg-[#0D0F14] border border-[#1B1E26] text-[#598CAD] uppercase tracking-wider">
+          WEB CRYPTO API
+        </span>
+        <span class="px-2.5 py-0.5 bg-[#0D0F14] border border-[#1B1E26] text-[#34D399] uppercase tracking-wider">
+          EDGE WORKERS
+        </span>
+      </div>
+
+      <h1 class="font-serif text-4xl sm:text-6xl font-normal text-[#ECEFF4] tracking-[-0.02em]">
+        Server-Blind Sync Layer
+      </h1>
+
+      <p class="font-sans text-base sm:text-lg text-[#8E929E] leading-relaxed max-w-2xl font-light">
+        Designing a private, end-to-end encrypted synchronization protocol where encryption keys never leave browser memory, and the storage tier remains mathematically blind to payload contents.
+      </p>
+    </header>
+
+    <!-- Context & Architecture Overview -->
+    <section class="space-y-4">
+      <h2 class="font-mono text-xs uppercase tracking-[0.15em] text-[#E0A86B] border-b border-[#1B1E26] pb-2 font-medium">
+        The Threat Model &amp; Architectural Problem
+      </h2>
+      <p class="text-sm text-[#8E929E] leading-relaxed font-light">
+        Traditional cloud sync solutions store user credentials and plaintext records on centralized databases. A compromised server or rogue database dump inevitably compromises user data.
+      </p>
+      <p class="text-sm text-[#8E929E] leading-relaxed font-light">
+        In this server-blind architecture, the browser derives two distinct keys from the user's secret passphrase using HKDF (HMAC-based Extract-and-Expand Key Derivation): an authentication token sent to verify write access, and an encryption key that never leaves the client's local memory.
+      </p>
+    </section>
+
+    <!-- Interactive Unfold-MDX Sequence & Code Walkthrough -->
+    <section class="space-y-4">
+      <h2 class="font-mono text-xs uppercase tracking-[0.15em] text-[#E0A86B] border-b border-[#1B1E26] pb-2 font-medium">
+        Interactive Sync Sequence &amp; Code Walkthrough
+      </h2>
+      <p class="text-sm text-[#8E929E] leading-relaxed font-light">
+        Step through the five stages of the zero-knowledge sync protocol below — prose diffs, TypeScript implementation, and the architecture boundary diagram update in lockstep.
+      </p>
+      <ZeroKnowledgeSyncWalkthrough client:only="react" />
+    </section>
+
+    <!-- Key Derivation Schematic -->
+    <section class="reactive-surface p-6 sm:p-8 border border-[#1B1E26] space-y-4 font-mono text-xs">
+      <div class="text-[10px] text-[#E0A86B] uppercase tracking-wider">
+        KEY DERIVATION PIPELINE (HKDF-SHA-256)
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+        <div class="p-4 bg-[#060709] border border-[#1B1E26] space-y-2">
+          <span class="text-[#E0A86B] font-medium text-xs">01 // LOOKUP ADDRESS</span>
+          <p class="text-[11px] text-[#8E929E] font-sans font-light leading-normal">
+            Derived with info tag <code class="text-[#ECEFF4]">"nid-db-address"</code>. Deterministic 32-byte identifier used as the KV lookup key without exposing the token.
+          </p>
+        </div>
+        <div class="p-4 bg-[#060709] border border-[#1B1E26] space-y-2">
+          <span class="text-[#34D399] font-medium text-xs">02 // ENCRYPTION KEY</span>
+          <p class="text-[11px] text-[#8E929E] font-sans font-light leading-normal">
+            Derived with info tag <code class="text-[#ECEFF4]">"nid-encryption-key"</code>. Non-extractable 256-bit AES-GCM key retained exclusively in browser RAM.
+          </p>
+        </div>
+        <div class="p-4 bg-[#060709] border border-[#1B1E26] space-y-2">
+          <span class="text-[#598CAD] font-medium text-xs">03 // VERIFICATION KEY</span>
+          <p class="text-[11px] text-[#8E929E] font-sans font-light leading-normal">
+            Derived with info tag <code class="text-[#ECEFF4]">"nid-verification-key"</code>. Signs <code class="text-[#ECEFF4]">"nid-write-auth"</code> via HMAC-SHA256 to prove write ownership.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Platform Benefits & Scalability -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6 border-t border-[#1B1E26] pt-10">
+      <div class="reactive-surface p-6 border border-[#1B1E26] space-y-2">
+        <h3 class="font-mono text-xs uppercase tracking-wider text-[#E0A86B]">Platform Benefits</h3>
+        <p class="text-xs text-[#8E929E] leading-relaxed font-light">
+          By offloading all cryptographic operations to the client and deploying an authentication-blind KV worker, users retain full ownership of their notes. Even a full KV dump yields only opaque AES-GCM blobs and public verification keys.
+        </p>
+      </div>
+      <div class="reactive-surface p-6 border border-[#1B1E26] space-y-2">
+        <h3 class="font-mono text-xs uppercase tracking-wider text-[#598CAD]">Edge Scalability</h3>
+        <p class="text-xs text-[#8E929E] leading-relaxed font-light">
+          The Cloudflare Worker runs statelessly at the edge with no VMs or managed databases. Compare-and-Swap (CAS) hash checks prevent concurrent overwrite races while keeping sync latency globally low.
+        </p>
+      </div>
+    </section>
+
+    <!-- Related Case Studies -->
+    <section class="border-t border-[#1B1E26] pt-10 space-y-4">
+      <h3 class="font-mono text-xs uppercase tracking-[0.15em] text-[#6E717A]">Related Case Studies</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 font-mono text-xs">
+        <a href="/work/note-it-down" class="reactive-surface p-4 border border-[#1B1E26] hover:border-[#E0A86B]/50 flex items-center justify-between text-[#ECEFF4] hover:text-[#E0A86B] transition-colors">
+          <span>Note It Down</span><span>→</span>
+        </a>
+        <a href="/work/pip-it-up" class="reactive-surface p-4 border border-[#1B1E26] hover:border-[#E0A86B]/50 flex items-center justify-between text-[#ECEFF4] hover:text-[#E0A86B] transition-colors">
+          <span>Pip-It-Up</span><span>→</span>
+        </a>
+        <a href="/work/unfold-mdx" class="reactive-surface p-4 border border-[#1B1E26] hover:border-[#E0A86B]/50 flex items-center justify-between text-[#ECEFF4] hover:text-[#E0A86B] transition-colors">
+          <span>Unfold-MDX</span><span>→</span>
+        </a>
+      </div>
+    </section>
+  </main>
+</Layout>
