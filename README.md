@@ -22,6 +22,7 @@ Personal developer portfolio and technical monograph built with **Astro 7**, **R
 
 ## Getting Started
 
+Requires Node.js 22.12 or newer (see the `engines` field in `package.json`).
 ```bash
 # Install dependencies
 pnpm install
