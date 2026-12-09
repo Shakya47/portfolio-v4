@@ -37,14 +37,6 @@ export interface ContributionItem {
   url: string;
 }
 
-export interface StackCategory {
-  title: string;
-  tagline: string;
-  colorClass: string;
-  accentClass: string;
-  skills: { name: string; tag: string }[];
-}
-
 export const selectedProjects: ProjectItem[] = [
   {
     id: "pip-it-up",
@@ -93,49 +85,6 @@ export const selectedProjects: ProjectItem[] = [
     githubUrl: "https://github.com/Shakya47/note-it-down",
     storeUrl: "https://chromewebstore.google.com/detail/mjehcejdcfanadklffmdifdmpdacfmie",
     video: { src: "/videos/note-it-down-demo.mp4", poster: "/videos/note-it-down-poster.webp", caption: "Note It Down in 47 seconds", credit: "Music: Sascha Ende, ende.app (CC BY 4.0)" }
-  }
-];
-
-export const stackCategories: StackCategory[] = [
-  {
-    title: "Frontend & Web",
-    tagline: "Comfortable building daily with predictable patterns",
-    colorClass: "text-[#E0A86B]",
-    accentClass: "bg-[#E0A86B]",
-    skills: [
-      { name: "TypeScript & React (18/19)", tag: "open-source" },
-      { name: "Angular (OnPush & Signals)", tag: "professional" },
-      { name: "Tailwind CSS & Semantic HTML5", tag: "open-source" },
-      { name: "Document Picture-in-Picture API", tag: "open-source" },
-      { name: "DOM APIs & MutationObserver", tag: "open-source" }
-    ]
-  },
-  {
-    title: "Exploring & Learning",
-    tagline: "Curious, tinkering, and steadily deepening understanding",
-    colorClass: "text-[#598CAD]",
-    accentClass: "bg-[#598CAD]",
-    skills: [
-      { name: "WebGL 1.0 & GLSL Fragment Shaders", tag: "open-source" },
-      { name: "Canvas 2D & Procedural Rendering", tag: "open-source" },
-      { name: "Rust Tooling & CLI Utilities", tag: "open-source" },
-      { name: "Web Workers & Parallel Compute", tag: "open-source" },
-      { name: "WebAssembly", tag: "open-source" },
-      { name: "AI Engineering (LLM APIs, RAG & Agents)", tag: "open-source" }
-    ]
-  },
-  {
-    title: "Backend & Data",
-    tagline: "Practical microservices, state design & data integrity",
-    colorClass: "text-[#34D399]",
-    accentClass: "bg-[#34D399]",
-    skills: [
-      { name: "Kotlin & Java VM (Spring Boot)", tag: "professional" },
-      { name: "Node.js & Modular Services", tag: "professional" },
-      { name: "Fractional Indexing & Reorder Logic", tag: "professional" },
-      { name: "SQLite, PostgreSQL & IndexedDB", tag: "open-source" },
-      { name: "Web Crypto API (AES-GCM / HKDF)", tag: "open-source" }
-    ]
   }
 ];
 
