@@ -46,7 +46,7 @@ export const selectedProjects: ProjectItem[] = [
     title: "Pip-It-Up",
     packageName: "@pip-it-up/core",
     role: "Author / Open-Source Developer",
-    narrative: "A zero-overhead utility to float arbitrary React components or DOM nodes into the native Document Picture-in-Picture window. Handles DOM state retention, style cloning via MutationObserver, and viewport sync without heavy wrappers.",
+    narrative: "A small library that floats any React component or DOM node into Chrome's Document Picture-in-Picture window. It clones your page styles as they change and keeps React state alive when the window pops out.",
     stack: ["TypeScript", "React 18 / 19", "Document PiP API", "ResizeObserver", "MutationObserver"],
     metrics: { label: "Zero-overhead state retention", value: "PERSISTENT DOM STATE" },
     href: "/work/pip-it-up",
@@ -64,7 +64,7 @@ export const selectedProjects: ProjectItem[] = [
     title: "Unfold-MDX",
     packageName: "@unfold-mdx/react",
     role: "Author / Open-Source Developer",
-    narrative: "A progressive-disclosure library for technical explanations in React + MDX. Readers step through depth tiers while sentence-level diffing and Shiki-highlighted code lines show exactly what changed, in place, without accordions or modals.",
+    narrative: "Progressive-disclosure explanations for React and MDX. Readers step through depth levels while sentence diffs and Shiki-highlighted lines show what changed right in place.",
     stack: ["TypeScript", "React", "MDX", "Sentence-level Diffing", "Shiki"],
     metrics: { label: "Headless, themeable", value: "SENTENCE-LEVEL DIFFING" },
     href: "/work/unfold-mdx",
@@ -78,7 +78,7 @@ export const selectedProjects: ProjectItem[] = [
     badge: "CHROME EXTENSION",
     title: "Note It Down",
     role: "Author / Open-Source Developer",
-    narrative: "A note-taking Chrome extension with a floating Picture-in-Picture editor, powered by my own library Pip-It-Up, and a phone app. Notes sync between devices through a Cloudflare Worker you own, end-to-end encrypted: the server only ever stores a locked blob it cannot read.",
+    narrative: "A note-taking Chrome extension with a floating Picture-in-Picture editor powered by Pip-It-Up, paired with an installable phone app. Notes encrypt on your device before syncing through a Cloudflare Worker you own.",
     stack: ["Chrome Extension (MV3)", "Pip-It-Up", "Web Crypto (AES-GCM)", "Cloudflare Workers", "IndexedDB"],
     metrics: { label: "Zero-account sync", value: "E2E ENCRYPTED · AES-GCM-256" },
     href: "/work/note-it-down",
@@ -131,7 +131,7 @@ export const careerChronicle: CareerItem[] = [
     period: "Jan 2020 – Jun 2020",
     highlights: [
       "Developed step-by-step interactive onboarding walkthrough flows in React for internal risk-assessment tooling.",
-      "Authored and maintained comprehensive unit tests using Jest and React Testing Library before production releases."
+      "Authored and maintained unit tests using Jest and React Testing Library before production releases."
     ]
   }
 ];
@@ -139,8 +139,8 @@ export const careerChronicle: CareerItem[] = [
 export const contributions: ContributionItem[] = [
   {
     date: "DEC 2026",
-    title: "unfold-mdx (@unfold-mdx/react) — Progressive-depth prose & code explanations for React & MDX",
-    summary: "Sentence-level diffing, inline code line highlights, and interactive diagram step sync.",
+    title: "unfold-mdx (@unfold-mdx/react): Progressive-depth prose & code for React and MDX",
+    summary: "Sentence-level diffing and Shiki line highlights that update in place as you step deeper.",
     tags: ["OSS", "npm", "Project"],
     kind: "oss",
     url: "/work/unfold-mdx"
@@ -148,15 +148,15 @@ export const contributions: ContributionItem[] = [
   {
     date: "NOV 2026",
     title: "Designing a Server-Blind Sync Layer using WebCrypto APIs (HKDF & HMAC-SHA256)",
-    summary: "Step-by-step sequence flow, HKDF key splitting, and Cloudflare Worker compare-and-swap validation.",
+    summary: "How HKDF key splitting and Cloudflare Worker compare-and-swap writes keep note sync private.",
     tags: ["Article", "Cryptography"],
     kind: "article",
     url: "/work/zero-knowledge-sync"
   },
   {
     date: "OCT 2026",
-    title: "note-it-down — Floating always-on-top text editor Chrome Extension powered by Document PiP",
-    summary: "MV3 extension + PWA with AES-GCM-256 local encryption and zero-account edge sync.",
+    title: "note-it-down: Floating text editor Chrome Extension powered by Document PiP",
+    summary: "MV3 extension and phone PWA with AES-GCM-256 local encryption and zero-account sync.",
     tags: ["OSS", "Project"],
     kind: "oss",
     url: "/work/note-it-down"
@@ -164,15 +164,15 @@ export const contributions: ContributionItem[] = [
   {
     date: "SEP 2026",
     title: "Building a Framework-Agnostic PiP Core with ResizeObserver & MutationObserver",
-    summary: "How @pip-it-up/core clones live stylesheets, preserves DOM state, and sizes Document PiP windows.",
+    summary: "How @pip-it-up/core clones live stylesheets and preserves DOM state across window handoffs.",
     tags: ["Article", "DOM APIs"],
     kind: "article",
     url: "/work/pip-it-up#technical-deep-dive"
   },
   {
     date: "AUG 2026",
-    title: "pip-it-up (@pip-it-up/core & @pip-it-up/react) — Document Picture-in-Picture library",
-    summary: "Zero-overhead React & vanilla JS utility for floating interactive DOM nodes.",
+    title: "pip-it-up (@pip-it-up/core & @pip-it-up/react): Document Picture-in-Picture library",
+    summary: "Lightweight React and vanilla JS wrapper for floating interactive DOM nodes.",
     tags: ["OSS", "npm", "Project"],
     kind: "oss",
     url: "/work/pip-it-up"
@@ -180,7 +180,7 @@ export const contributions: ContributionItem[] = [
   {
     date: "JUN 2026",
     title: "Migrating Enterprise React Repositories into an Nx Monorepo",
-    summary: "Consolidating 3 React apps with shared design tokens, Zustand stores, and Service Worker push sync.",
+    summary: "Merging 3 React apps with shared UI tokens, Zustand stores, and Service Worker push sync.",
     tags: ["Article", "Architecture"],
     kind: "article",
     url: "/work/phox-health"

@@ -116,9 +116,7 @@ import LenderPriceWalkthrough from '../../components/walkthroughs/LenderPriceWal
         <div class="reactive-surface p-6 border border-[#1B1E26] space-y-2">
           <div class="text-xs font-mono text-[#598CAD] uppercase tracking-wider">03 // ACTION</div>
           <p class="text-xs sm:text-sm text-[var(--text-hero-body)] leading-relaxed font-normal">
-            1. <strong class="text-[#ECEFF4]">Server-Side Bucketing:</strong> Grouped matching rates on the Kotlin/Spring service into structured tiers before dispatching to the client, shrinking network transfer from 240MB to ~3MB.<br />
-            2. <strong class="text-[#ECEFF4]">Angular OnPush &amp; TrackBy:</strong> Decoupled component change detection, preventing full-tree DOM recalculations during grid updates.<br />
-            3. <strong class="text-[#ECEFF4]">Fractional Indexing:</strong> Implemented midpoint key assignment for rule drag-and-drop ordering, allowing single-row updates rather than expensive table-wide index shifts.
+            We grouped matching rates on the Kotlin/Spring service into structured tiers before sending them over the wire, shrinking payloads from 240MB to ~3MB. On the frontend, Angular OnPush and TrackBy cut redundant grid re-renders, and fractional indexing turned drag-and-drop rule reordering into single-row updates.
           </p>
         </div>
 

@@ -12,7 +12,7 @@ const TARGETS: Record<number, string[]> = {
 const TARGET_LABELS: Record<number, string> = {
   0: 'ResizeObserver measures the node and opens a sized Document PiP window.',
   1: 'MutationObserver mirrors head stylesheets and runtime CSS-in-JS updates into the PiP window.',
-  2: 'The live DOM subtree moves into the PiP document and returns seamlessly on pagehide.',
+  2: 'The live DOM subtree moves into the PiP document and returns to its placeholder on pagehide.',
 };
 
 export default function PipItUpWalkthrough() {

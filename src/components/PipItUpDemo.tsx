@@ -9,7 +9,7 @@ import { PipWrapper, PipTrigger } from '@pip-it-up/react';
  */
 
 const INITIAL_NOTE =
-  'Quick scratchpad — click "Pop Out" to float this notepad in a native Picture-in-Picture window while you browse.';
+  'Type a quick note, then click "Pop Out" to float this pad in its own window while you browse.';
 
 function NotepadBody({
   note,

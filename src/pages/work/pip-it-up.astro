@@ -52,7 +52,7 @@ import PipItUpWalkthrough from '../../components/walkthroughs/PipItUpWalkthrough
       </h1>
 
       <p class="font-sans text-base sm:text-lg text-[var(--text-hero-body)] leading-relaxed max-w-2xl font-normal">
-        A zero-overhead utility to float arbitrary React components into native desktop Document Picture-in-Picture windows with persistent DOM state and automatic stylesheet synchronization.
+        Float any React component into a native desktop Document Picture-in-Picture window while keeping DOM state and stylesheets in sync.
       </p>
       <ProjectLinks name="Pip-It-Up" links={[
         { kind: 'npm', label: '@pip-it-up/core', href: 'https://www.npmjs.com/package/@pip-it-up/core' },
@@ -90,7 +90,7 @@ import PipItUpWalkthrough from '../../components/walkthroughs/PipItUpWalkthrough
           When Chromium shipped the Document Picture-in-Picture API, it unlocked arbitrary floating DOM windows. However, the raw browser API returns an empty <code class="font-mono text-xs text-[#ECEFF4]">Window</code> object devoid of stylesheets, fonts, CSS variables, and bound event scopes.
         </p>
         <p class="text-sm sm:text-base text-[var(--text-hero-body)] leading-relaxed font-normal">
-          I authored <strong class="text-[#ECEFF4]">pip-it-up</strong> to handle the heavy lifting: transparently mirroring live style rules, preserving React component state trees, and establishing bidirectional viewport synchronization.
+          I built <strong class="text-[#ECEFF4]">pip-it-up</strong> to handle that wiring automatically: mirroring live stylesheets, keeping React state intact across window moves, and syncing viewport bounds.
         </p>
       </div>
 
