@@ -5,11 +5,11 @@ import SocialLinks from './SocialLinks.astro';
 
 <section 
   id="contact" 
-  class="relative py-24 md:py-32 px-5 md:px-8 xl:px-12 max-w-7xl mx-auto w-full"
+  class="relative py-14 md:py-20 lg:py-32 px-3.5 sm:px-5 lg:px-8 xl:px-12 max-w-7xl mx-auto w-full"
   aria-label="Contact"
 >
   <!-- Main Transmission Box -->
-  <div class="reactive-surface p-8 sm:p-14 lg:p-16 border border-[#1B1E26] relative text-center">
+  <div class="reactive-surface p-5 sm:p-8 lg:p-16 border border-[#1B1E26] relative text-center">
     <!-- Screws -->
     <div class="screw absolute top-4 left-4"></div>
     <div class="screw absolute top-4 right-4"></div>
@@ -71,18 +71,10 @@ import SocialLinks from './SocialLinks.astro';
     <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-center sm:text-left">
       <span class="text-[#ECEFF4] font-medium tracking-wider">SAURABH SHAKYA</span>
       <span class="text-[#1B1E26] hidden sm:inline">/</span>
-      <span>{personalInfo.copyright}</span>
+      <span id="footer-copyright">{personalInfo.copyright}</span>
     </div>
 
     <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
-      <a
-        href={personalInfo.resume}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="text-[11px] uppercase tracking-wider hover:text-[#E0A86B] transition-colors focus-visible:outline-none min-h-[44px] flex items-center"
-      >
-        Resume ↗
-      </a>
       <a
         href="#hero"
         class="text-[11px] uppercase tracking-wider text-[#ECEFF4] hover:text-[#E0A86B] transition-colors flex items-center space-x-1 min-h-[44px]"
@@ -116,6 +108,11 @@ import SocialLinks from './SocialLinks.astro';
 
     let toastTimer: any = null;
     let btnTimer: any = null;
+
+    const footerCopy = document.getElementById('footer-copyright');
+    if (footerCopy) {
+      footerCopy.textContent = `© ${new Date().getFullYear()} Saurabh Shakya`;
+    }
 
     if (btn && btn.dataset.bound) return;
     if (btn) btn.dataset.bound = '1';

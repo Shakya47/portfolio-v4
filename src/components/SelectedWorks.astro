@@ -15,11 +15,11 @@ const tabs = [
 
 <section 
   id="projects" 
-  class="relative py-24 md:py-32 px-5 md:px-8 xl:px-12 border-b border-[#1B1E26] max-w-7xl mx-auto w-full"
+  class="relative py-14 md:py-20 lg:py-32 px-3.5 sm:px-5 lg:px-8 xl:px-12 border-b border-[#1B1E26] max-w-7xl mx-auto w-full"
   aria-label="Selected works"
 >
   <!-- Section Header & Filter Tabs -->
-  <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#1B1E26] pb-8 mb-12">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 lg:gap-6 border-b border-[#1B1E26] pb-6 mb-8 lg:pb-8 lg:mb-12">
     <div>
       <div class="text-[#E0A86B] font-mono text-base sm:text-lg uppercase tracking-[0.15em] font-medium mb-2">
         02 // SELECTED WORKS
@@ -52,7 +52,7 @@ const tabs = [
   </div>
 
   <!-- Projects Stream -->
-  <div class="space-y-12" id="selected-works-container">
+  <div class="space-y-8 lg:space-y-12" id="selected-works-container">
     {selectedProjects.map((project, index) => (
       <article 
         id={`project-card-${project.id}`}
@@ -114,15 +114,22 @@ const tabs = [
             </div>
 
             {project.video && (
-              <div class="pt-4 max-w-[560px]">
-                <ProjectVideo
-                  src={project.video.src}
-                  poster={project.video.poster}
-                  title={project.title}
-                  caption={project.video.caption}
-                  credit={project.video.credit}
-                />
-              </div>
+              <details data-responsive-demo class="group/demo pt-3">
+                <summary class="list-none cursor-pointer inline-flex items-center gap-2 px-3 py-2 bg-[#060709] border border-[#1B1E26] hover:border-[#E0A86B] font-mono text-[10px] uppercase tracking-wider text-[#ECEFF4] hover:text-[#E0A86B] transition-colors select-none">
+                  <span class="text-[#E0A86B] transition-transform duration-200 group-open/demo:rotate-90" aria-hidden="true">▶</span>
+                  <span>Watch Demo Video</span>
+                  <span class="text-[#6E717A]">({project.video.caption})</span>
+                </summary>
+                <div class="pt-4 max-w-[560px]">
+                  <ProjectVideo
+                    src={project.video.src}
+                    poster={project.video.poster}
+                    title={project.title}
+                    caption={project.video.caption}
+                    credit={project.video.credit}
+                  />
+                </div>
+              </details>
             )}
           </div>
 
@@ -243,22 +250,39 @@ const tabs = [
             </div>
 
             {project.hasSandbox && (
-              <div class="flex-1 flex flex-col [&>astro-island]:flex-1 [&>astro-island]:flex [&>astro-island]:flex-col">
-                <PipItUpDemo client:only="react">
-                  <div slot="fallback" class="bg-[#060709] border border-[#1B1E26] p-4 flex-1 min-h-[260px] flex items-center justify-center font-mono text-[11px] text-[#6E717A]">Loading live notepad…</div>
-                </PipItUpDemo>
-              </div>
+              <details id="pip-demo-disclosure" data-responsive-demo class="group/demo flex-1 flex flex-col">
+                <summary class="list-none cursor-pointer w-full flex items-center justify-between gap-2 px-4 py-3 bg-[#060709] border border-[#1B1E26] hover:border-[#E0A86B] font-mono text-[10px] uppercase tracking-wider text-[#ECEFF4] hover:text-[#E0A86B] transition-colors select-none">
+                  <span class="flex items-center gap-2">
+                    <span class="text-[#E0A86B] transition-transform duration-200 group-open/demo:rotate-90" aria-hidden="true">▶</span>
+                    <span>Try Live Notepad Demo</span>
+                  </span>
+                  <span class="text-[#6E717A] group-open/demo:hidden">EXPAND ↓</span>
+                  <span class="text-[#E0A86B] hidden group-open/demo:inline">HIDE ↑</span>
+                </summary>
+                <div class="pt-3 flex-1 flex flex-col [&>astro-island]:flex-1 [&>astro-island]:flex [&>astro-island]:flex-col">
+                  <PipItUpDemo client:only="react">
+                    <div slot="fallback" class="bg-[#060709] border border-[#1B1E26] p-4 flex-1 min-h-[220px] flex items-center justify-center font-mono text-[11px] text-[#6E717A]">Loading live notepad…</div>
+                  </PipItUpDemo>
+                </div>
+              </details>
             )}
           </div>
         </div>
 
-        {/* Embedded Interactive System Architecture Walkthrough for Unfold-MDX */}
+        {/* Embedded Interactive System Architecture Walkthrough for Unfold-MDX (Collapsed by default) */}
         {project.id === 'unfold-mdx' && (
-          <div class="mt-8 pt-8 border-t border-[#1B1E26]">
-            <UnfoldCardDemo client:only="react">
-              <div slot="fallback" class="reactive-surface h-[300px] border border-[#1B1E26] flex items-center justify-center font-mono text-[11px] text-[#6E717A]">Loading live Unfold-MDX architecture demo…</div>
-            </UnfoldCardDemo>
-          </div>
+          <details data-responsive-demo class="group/demo mt-6 pt-6 border-t border-[#1B1E26]">
+            <summary class="list-none cursor-pointer inline-flex items-center gap-2.5 px-4 py-2.5 bg-[#060709] border border-[#1B1E26] hover:border-[#E0A86B] font-mono text-[10px] uppercase tracking-wider text-[#ECEFF4] hover:text-[#E0A86B] transition-colors select-none">
+              <span class="text-[#E0A86B] transition-transform duration-200 group-open/demo:rotate-90" aria-hidden="true">▶</span>
+              <span>Try Live System Architecture Demo</span>
+              <span class="text-[#6E717A]">(powered by @unfold-mdx/react)</span>
+            </summary>
+            <div class="pt-4">
+              <UnfoldCardDemo client:only="react">
+                <div slot="fallback" class="reactive-surface h-[300px] border border-[#1B1E26] flex items-center justify-center font-mono text-[11px] text-[#6E717A]">Loading live Unfold-MDX architecture demo…</div>
+              </UnfoldCardDemo>
+            </div>
+          </details>
         )}
       </article>
     ))}
@@ -268,6 +292,26 @@ const tabs = [
 <script>
   // Re-runs on every Astro page swap: returning to the page gives brand-new DOM nodes.
   function init() {
+    const isDesktop = window.innerWidth >= 1024;
+    document.querySelectorAll<HTMLDetailsElement>('details[data-responsive-demo]').forEach(d => {
+      if (!d.dataset.userToggled) {
+        d.open = isDesktop;
+      }
+      if (!d.dataset.boundToggle) {
+        d.dataset.boundToggle = '1';
+        d.addEventListener('toggle', () => { d.dataset.userToggled = '1'; });
+      }
+    });
+
+    document.querySelectorAll<HTMLAnchorElement>('a[href="#pip-demo-disclosure"]').forEach(link => {
+      if (link.dataset.bound) return;
+      link.dataset.bound = '1';
+      link.addEventListener('click', () => {
+        const d = document.getElementById('pip-demo-disclosure') as HTMLDetailsElement | null;
+        if (d) d.open = true;
+      });
+    });
+
     const tabs = document.querySelectorAll<HTMLButtonElement>('.works-filter-tab');
     const items = document.querySelectorAll<HTMLElement>('.project-work-item');
     if (!tabs.length || tabs[0].dataset.bound) return;

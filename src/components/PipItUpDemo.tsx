@@ -129,7 +129,9 @@ export default function PipItUpDemo() {
   const [nativeSupported, setNativeSupported] = useState(true);
 
   useEffect(() => {
-    setNativeSupported('documentPictureInPicture' in window);
+    const hasDocPip = 'documentPictureInPicture' in window;
+    const isCoarseOrNarrow = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 1024;
+    setNativeSupported(hasDocPip && !isCoarseOrNarrow);
   }, []);
 
   const notepad = <NotepadBody note={note} onChange={setNote} onClear={() => setNote('')} />;
@@ -152,7 +154,9 @@ export default function PipItUpDemo() {
       <div className="flex items-center justify-between gap-2 border-b border-[#1B1E26] pb-2">
         <div className="flex items-center gap-2">
           <span className="w-1.5 h-1.5 bg-[#34D399] animate-pulse shadow-[0_0_8px_#34D399]"></span>
-          <span className="text-[10px] text-[#ECEFF4] uppercase tracking-wider">LIVE DEMO · NOTEPAD</span>
+          <span className="text-[10px] text-[#ECEFF4] uppercase tracking-wider">
+            {nativeSupported ? 'LIVE DEMO · NOTEPAD' : 'IN-PAGE FLOATING FALLBACK'}
+          </span>
         </div>
         {nativeSupported ? (
           <PipTrigger pipId="task-monitor" asChild>

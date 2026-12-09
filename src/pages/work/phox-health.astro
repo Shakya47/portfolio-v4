@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import SocialLinks from '../../components/SocialLinks.astro';
+import ThemeSwitch from '../../components/ThemeSwitch.astro';
 import PhoxHealthWalkthrough from '../../components/walkthroughs/PhoxHealthWalkthrough.tsx';
 ---
 
@@ -9,24 +10,26 @@ import PhoxHealthWalkthrough from '../../components/walkthroughs/PhoxHealthWalkt
   description="Technical case study of Phox Health Logistics: Nx monorepo migration, Zustand store consolidation, and Service Worker background delivery sync."
 >
   <!-- Nav -->
-  <nav class="sticky top-0 z-40 bg-[#060709]/80 backdrop-blur-md border-b border-[#1B1E26] px-5 md:px-8 py-4 flex items-center justify-between text-xs font-mono">
+  <nav class="sticky top-0 z-40 bg-[#060709]/80 backdrop-blur-md border-b border-[#1B1E26] px-3.5 sm:px-5 lg:px-8 py-3 lg:py-4 flex items-center justify-between gap-2 text-xs font-mono">
     <a 
-      href="/#project-card-phox-health" data-back-to-portfolio 
-      class="text-[#ECEFF4] hover:text-[#E0A86B] flex items-center space-x-2 transition-colors uppercase tracking-wider"
+      href="/#writing" data-back-to-portfolio 
+      class="text-[#ECEFF4] hover:text-[#E0A86B] flex items-center space-x-1.5 transition-colors uppercase tracking-wider whitespace-nowrap shrink-0"
     >
       <span aria-hidden="true">←</span>
-      <span>BACK TO PORTFOLIO</span>
+      <span class="sm:hidden">PORTFOLIO</span>
+      <span class="hidden sm:inline">BACK TO PORTFOLIO</span>
     </a>
-    <div class="flex items-center gap-4">
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
       <div class="hidden md:flex items-center space-x-3 text-[11px] text-[#6E717A]">
         <span class="w-1.5 h-1.5 bg-[#34D399] shadow-[0_0_8px_#34D399]"></span>
         <span>INDEX [ 05 ] // PROFESSIONAL</span>
       </div>
+      <ThemeSwitch />
       <SocialLinks size="sm" />
     </div>
   </nav>
 
-  <main class="w-full min-w-0 max-w-4xl mx-auto px-5 py-12 md:py-20 font-sans space-y-16">
+  <main class="work-main-surface w-full min-w-0 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 lg:py-16 font-sans space-y-10 lg:space-y-14">
     <!-- Header -->
     <header class="space-y-4 border-b border-[#1B1E26] pb-10">
       <div class="flex flex-wrap gap-2 font-mono text-[11px]">
@@ -45,7 +48,7 @@ import PhoxHealthWalkthrough from '../../components/walkthroughs/PhoxHealthWalkt
         Phox Health Logistics
       </h1>
 
-      <p class="font-sans text-base sm:text-lg text-[#8E929E] leading-relaxed max-w-2xl font-light">
+      <p class="font-sans text-base sm:text-lg text-[var(--text-hero-body)] leading-relaxed max-w-2xl font-normal">
         Real-time dispatch and pharmacy routing web system: migrating siloed applications into a modular Nx monorepo and engineering offline-first background synchronization with Zustand and Service Workers.
       </p>
     </header>
@@ -56,10 +59,10 @@ import PhoxHealthWalkthrough from '../../components/walkthroughs/PhoxHealthWalkt
         <h2 class="font-mono text-xs uppercase tracking-[0.15em] text-[#E0A86B] border-b border-[#1B1E26] pb-2 font-medium">
           Context &amp; Challenge
         </h2>
-        <p class="text-sm text-[#8E929E] leading-relaxed font-light">
+        <p class="text-sm sm:text-base text-[var(--text-hero-body)] leading-relaxed font-normal">
           Phox Health orchestrates on-demand prescription couriers and hospital pharmacy dispatch routing. The frontend architecture suffered from duplicate UI libraries maintained across 3 disjointed repositories, leading to divergent type definitions and slow CI build loops.
         </p>
-        <p class="text-sm text-[#8E929E] leading-relaxed font-light">
+        <p class="text-sm sm:text-base text-[var(--text-hero-body)] leading-relaxed font-normal">
           Additionally, couriers working inside hospital basements and transit tunnels suffered intermittent packet loss, causing lost dispatch confirmation requests.
         </p>
       </div>
@@ -101,7 +104,7 @@ import PhoxHealthWalkthrough from '../../components/walkthroughs/PhoxHealthWalkt
             01 // Nx Monorepo Boundary Enforcement
           </div>
           <h4 class="font-serif text-xl font-normal text-[#ECEFF4]">Modular UI &amp; Shared Contracts</h4>
-          <p class="text-xs text-[#8E929E] leading-relaxed font-light">
+          <p class="text-xs sm:text-sm text-[var(--text-hero-body)] leading-relaxed font-normal">
             Extracted domain models, geospatial calculations, and design primitives into isolated libraries. Applied strict module boundaries to stop circular dependencies and leverage computation caching across CI pipelines.
           </p>
         </div>
@@ -111,7 +114,7 @@ import PhoxHealthWalkthrough from '../../components/walkthroughs/PhoxHealthWalkt
             02 // Service Worker Background Sync
           </div>
           <h4 class="font-serif text-xl font-normal text-[#ECEFF4]">Zero-Drop Courier Mutations</h4>
-          <p class="text-xs text-[#8E929E] leading-relaxed font-light">
+          <p class="text-xs sm:text-sm text-[var(--text-hero-body)] leading-relaxed font-normal">
             Constructed an offline write-ahead mutation log using IndexedDB. Service Workers intercept dispatch state updates during offline phases, queueing them for automatic retry once network connectivity resumes.
           </p>
         </div>

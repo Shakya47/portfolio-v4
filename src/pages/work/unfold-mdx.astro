@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import SocialLinks from '../../components/SocialLinks.astro';
+import ThemeSwitch from '../../components/ThemeSwitch.astro';
 import UnfoldLiveDemo from '../../components/UnfoldLiveDemo.tsx';
 import UnfoldMdxWalkthrough from '../../components/walkthroughs/UnfoldMdxWalkthrough.tsx';
 import ProjectLinks from '../../components/ProjectLinks.astro';
@@ -11,24 +12,26 @@ import ProjectLinks from '../../components/ProjectLinks.astro';
   description="Case study: building unfold-mdx: a React library for step-by-step technical explanations with sentence and token-level diffing."
 >
   <!-- Nav -->
-  <nav class="sticky top-0 z-40 bg-[#060709]/80 backdrop-blur-md border-b border-[#1B1E26] px-5 md:px-8 py-4 flex items-center justify-between text-xs font-mono">
+  <nav class="sticky top-0 z-40 bg-[#060709]/80 backdrop-blur-md border-b border-[#1B1E26] px-3.5 sm:px-5 lg:px-8 py-3 lg:py-4 flex items-center justify-between gap-2 text-xs font-mono">
     <a 
       href="/#project-card-unfold-mdx" data-back-to-portfolio 
-      class="text-[#ECEFF4] hover:text-[#E0A86B] flex items-center space-x-2 transition-colors uppercase tracking-wider"
+      class="text-[#ECEFF4] hover:text-[#E0A86B] flex items-center space-x-1.5 transition-colors uppercase tracking-wider whitespace-nowrap shrink-0"
     >
       <span aria-hidden="true">←</span>
-      <span>BACK TO PORTFOLIO</span>
+      <span class="sm:hidden">PORTFOLIO</span>
+      <span class="hidden sm:inline">BACK TO PORTFOLIO</span>
     </a>
-    <div class="flex items-center gap-4">
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
       <div class="hidden md:flex items-center space-x-3 text-[11px] text-[#6E717A]">
         <span class="w-1.5 h-1.5 bg-[#34D399] shadow-[0_0_8px_#34D399]"></span>
         <span>INDEX [ 02 ] // OPEN SOURCE</span>
       </div>
+      <ThemeSwitch />
       <SocialLinks size="sm" />
     </div>
   </nav>
 
-  <main class="w-full min-w-0 max-w-4xl mx-auto px-5 py-12 md:py-20 font-sans space-y-16">
+  <main class="work-main-surface w-full min-w-0 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 lg:py-16 font-sans space-y-10 lg:space-y-14">
     <!-- Header -->
     <header class="space-y-4 border-b border-[#1B1E26] pb-10">
       <div class="flex flex-wrap gap-2 font-mono text-[11px]">
@@ -47,7 +50,7 @@ import ProjectLinks from '../../components/ProjectLinks.astro';
         Unfold-MDX <span class="font-mono text-sm sm:text-lg text-[#598CAD]">(@unfold-mdx/react)</span>
       </h1>
 
-      <p class="font-sans text-base sm:text-lg text-[#8E929E] leading-relaxed max-w-2xl font-light">
+      <p class="font-sans text-base sm:text-lg text-[var(--text-hero-body)] leading-relaxed max-w-2xl font-normal">
         A progressive disclosure library for technical documentation and interactive blog essays. Highlights code and prose diffs sentence-by-sentence as readers navigate across understanding tiers.
       </p>
       <ProjectLinks name="Unfold-MDX" links={[
@@ -62,10 +65,10 @@ import ProjectLinks from '../../components/ProjectLinks.astro';
         <h2 class="font-mono text-xs uppercase tracking-[0.15em] text-[#E0A86B] border-b border-[#1B1E26] pb-2 font-medium">
           Origin &amp; Design Rationale
         </h2>
-        <p class="text-sm text-[#8E929E] leading-relaxed font-light">
+        <p class="text-sm sm:text-base text-[var(--text-hero-body)] leading-relaxed font-normal">
           Technical documentation often struggles to balance simplicity for beginners with thoroughness for experienced developers. Standard UI conventions like accordions, tabs, or modal tooltips fragment reader attention and introduce disruptive scroll jumps.
         </p>
-        <p class="text-sm text-[#8E929E] leading-relaxed font-light">
+        <p class="text-sm sm:text-base text-[var(--text-hero-body)] leading-relaxed font-normal">
           I authored <strong class="text-[#ECEFF4]">unfold-mdx</strong> to pioneer in-place progressive depth. Authors author their explanations in ascending depth tiers, and readers step through without losing their place on the page.
         </p>
       </div>
@@ -101,9 +104,15 @@ import ProjectLinks from '../../components/ProjectLinks.astro';
         <span class="w-1.5 h-1.5 bg-[#E0A86B]"></span>
         <span>Interactive Artifact: Progressive Disclosure Demo</span>
       </div>
-      <UnfoldLiveDemo client:only="react">
-        <div slot="fallback" class="reactive-surface h-[750px] md:h-[619px] border-hairline flex items-center justify-center font-mono text-[11px] text-[#6E717A]">Loading progressive disclosure demo…</div>
-      </UnfoldLiveDemo>
+      <details data-responsive-demo class="group/demo">
+        <summary class="list-none cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 bg-[#060709] border border-[#1B1E26] hover:border-[#E0A86B] font-mono text-[10px] uppercase tracking-wider text-[#ECEFF4] hover:text-[#E0A86B] transition-colors select-none mb-2">
+          <span class="text-[#E0A86B] transition-transform duration-200 group-open/demo:rotate-90" aria-hidden="true">▶</span>
+          <span>Try Progressive Disclosure Demo</span>
+        </summary>
+        <UnfoldLiveDemo client:only="react">
+          <div slot="fallback" class="reactive-surface h-[480px] border-hairline flex items-center justify-center font-mono text-[11px] text-[#6E717A]">Loading progressive disclosure demo…</div>
+        </UnfoldLiveDemo>
+      </details>
     </section>
 
     <!-- Technical Architecture -->
@@ -118,7 +127,7 @@ import ProjectLinks from '../../components/ProjectLinks.astro';
             01 // Sentence-Level Prose Diffing
           </div>
           <h4 class="font-serif text-xl font-normal text-[#ECEFF4]">Smooth Prose Transitions</h4>
-          <p class="text-xs text-[#8E929E] leading-relaxed font-light">
+          <p class="text-xs sm:text-sm text-[var(--text-hero-body)] leading-relaxed font-normal">
             Tokenizes sentences and maps semantic insertions without breaking paragraph rhythm, keeping typography calm and distraction-free.
           </p>
         </div>
@@ -128,7 +137,7 @@ import ProjectLinks from '../../components/ProjectLinks.astro';
             02 // Syntax Highlighting via Shiki
           </div>
           <h4 class="font-serif text-xl font-normal text-[#ECEFF4]">Syntax Highlighting with Shiki</h4>
-          <p class="text-xs text-[#8E929E] leading-relaxed font-light">
+          <p class="text-xs sm:text-sm text-[var(--text-hero-body)] leading-relaxed font-normal">
             Integrates Shiki AST tokens to deliver terminal-grade dark mode syntax highlighting with pinpoint accuracy on highlighted diff lines.
           </p>
         </div>

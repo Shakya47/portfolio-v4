@@ -189,7 +189,7 @@ export const careerChronicle: CareerItem[] = [
 
 export const contributions: ContributionItem[] = [
   {
-    date: "JUN 2026",
+    date: "DEC 2026",
     title: "unfold-mdx (@unfold-mdx/react) — Progressive-depth prose & code explanations for React & MDX",
     summary: "Sentence-level diffing, inline code line highlights, and interactive diagram step sync.",
     tags: ["OSS", "npm", "Project"],
@@ -197,7 +197,7 @@ export const contributions: ContributionItem[] = [
     url: "/work/unfold-mdx"
   },
   {
-    date: "JUL 2023",
+    date: "NOV 2026",
     title: "Designing a Server-Blind Sync Layer using WebCrypto APIs (HKDF & HMAC-SHA256)",
     summary: "Step-by-step sequence flow, HKDF key splitting, and Cloudflare Worker compare-and-swap validation.",
     tags: ["Article", "Cryptography"],
@@ -205,23 +205,7 @@ export const contributions: ContributionItem[] = [
     url: "/work/zero-knowledge-sync"
   },
   {
-    date: "AUG 2023",
-    title: "Building a Framework-Agnostic PiP Core with ResizeObserver & MutationObserver",
-    summary: "How @pip-it-up/core clones live stylesheets, preserves DOM state, and sizes Document PiP windows.",
-    tags: ["Article", "DOM APIs"],
-    kind: "article",
-    url: "/work/pip-it-up#technical-deep-dive"
-  },
-  {
-    date: "NOV 2023",
-    title: "pip-it-up (@pip-it-up/core & @pip-it-up/react) — Document Picture-in-Picture library",
-    summary: "Zero-overhead React & vanilla JS utility for floating interactive DOM nodes.",
-    tags: ["OSS", "npm", "Project"],
-    kind: "oss",
-    url: "/work/pip-it-up"
-  },
-  {
-    date: "OCT 2023",
+    date: "OCT 2026",
     title: "note-it-down — Floating always-on-top text editor Chrome Extension powered by Document PiP",
     summary: "MV3 extension + PWA with AES-GCM-256 local encryption and zero-account edge sync.",
     tags: ["OSS", "Project"],
@@ -229,7 +213,23 @@ export const contributions: ContributionItem[] = [
     url: "/work/note-it-down"
   },
   {
-    date: "JUN 2023",
+    date: "SEP 2026",
+    title: "Building a Framework-Agnostic PiP Core with ResizeObserver & MutationObserver",
+    summary: "How @pip-it-up/core clones live stylesheets, preserves DOM state, and sizes Document PiP windows.",
+    tags: ["Article", "DOM APIs"],
+    kind: "article",
+    url: "/work/pip-it-up#technical-deep-dive"
+  },
+  {
+    date: "AUG 2026",
+    title: "pip-it-up (@pip-it-up/core & @pip-it-up/react) — Document Picture-in-Picture library",
+    summary: "Zero-overhead React & vanilla JS utility for floating interactive DOM nodes.",
+    tags: ["OSS", "npm", "Project"],
+    kind: "oss",
+    url: "/work/pip-it-up"
+  },
+  {
+    date: "JUN 2026",
     title: "Migrating Enterprise React Repositories into an Nx Monorepo",
     summary: "Consolidating 3 React apps with shared design tokens, Zustand stores, and Service Worker push sync.",
     tags: ["Article", "Architecture"],
@@ -241,19 +241,17 @@ export const contributions: ContributionItem[] = [
 export const socialLinks = [
   { id: "github", label: "GitHub", href: "https://github.com/shakya47" },
   { id: "linkedin", label: "LinkedIn", href: "https://linkedin.com/in/shakya47" },
-  { id: "x", label: "X (Twitter)", href: "https://x.com/escape_shakya" },
+  { id: "x", label: "X (Twitter)", href: "https://x.com/esc_shakya" },
 ] as const;
 
 export const personalInfo = {
   name: "Saurabh Shakya",
   domain: "saurabhshakya.dev",
   title: "Software Engineer",
-  experienceTag: "~5 YOE",
   emailPrimary: "hello@saurabhshakya.dev",
   emailSecondary: "saurabhshakya.dev@gmail.com",
   github: "https://github.com/shakya47",
   linkedin: "https://linkedin.com/in/shakya47",
-  x: "https://x.com/escape_shakya",
-  resume: "/Saurabh_Shakya_Resume.pdf",
-  copyright: "© 2026 Saurabh Shakya"
+  x: "https://x.com/esc_shakya",
+  copyright: `© ${new Date().getFullYear()} Saurabh Shakya`
 };

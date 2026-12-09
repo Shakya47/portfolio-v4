@@ -21,7 +21,7 @@ const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site || 
 ---
 
 <!doctype html>
-<html lang="en" class="scroll-smooth bg-[#060709] text-[#ECEFF4]">
+<html lang="en" class="scroll-smooth bg-[var(--bg-page)] text-[var(--text-primary)]">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -37,7 +37,33 @@ const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site || 
     <meta name="title" content={title} />
     <meta name="description" content={description} />
     <meta name="author" content="Saurabh Shakya" />
-    <meta name="theme-color" content="#060709" />
+    <meta name="theme-color" content="#060709" id="meta-theme-color" />
+    <script is:inline>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        function getMode() {
+          try { return localStorage.getItem('theme-mode') || 'system'; } catch (_) { return 'system'; }
+        }
+        function applyTheme() {
+          var mode = getMode();
+          var resolved = mode === 'system' ? (mq.matches ? 'dark' : 'light') : mode;
+          document.documentElement.dataset.theme = resolved;
+          document.documentElement.dataset.themeMode = mode;
+          var meta = document.getElementById('meta-theme-color');
+          if (meta) meta.setAttribute('content', resolved === 'light' ? '#F7F5F0' : '#060709');
+          window.dispatchEvent(new CustomEvent('monograph-theme-change', { detail: { mode: mode, resolved: resolved } }));
+        }
+        applyTheme();
+        window.__setMonographTheme = function (nextMode) {
+          try { localStorage.setItem('theme-mode', nextMode); } catch (_) {}
+          applyTheme();
+        };
+        mq.addEventListener('change', function () {
+          if (getMode() === 'system') applyTheme();
+        });
+        document.addEventListener('astro:after-swap', applyTheme);
+      })();
+    </script>
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
@@ -56,13 +82,12 @@ const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site || 
     <Font cssVariable="--font-inter" preload />
     <Font cssVariable="--font-jbmono" preload />
   </head>
-  <body class="bg-[#060709] text-[#ECEFF4] font-sans relative min-h-screen selection:bg-[#E0A86B] selection:text-[#060709]">
+  <body class="bg-[var(--bg-page)] text-[var(--text-primary)] font-sans relative min-h-screen">
     <!-- Persistent WebGL Optical Canvas (z-0) -->
     <WebGLCanvas />
 
-    <!-- Architectural Grid & Subtle Horizon Underlay -->
+    <!-- Architectural Grid Underlay -->
     <div class="fixed top-0 left-0 w-full grid-underlay pointer-events-none z-0" style="height:100lvh" aria-hidden="true"></div>
-    <div class="fixed top-0 left-0 w-full bg-gradient-to-b from-[#060709]/50 via-[#060709]/70 to-[#060709]/85 pointer-events-none z-0" style="height:100lvh" aria-hidden="true"></div>
 
     <!-- Materiality Film-Grain Texture Overlay (z-40) -->
     <FilmGrainOverlay />
@@ -133,8 +158,19 @@ const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site || 
           el.addEventListener('pointerleave', () => { st.target = 0; active.add(st); wake(); }, { passive: true });
         });
       }
-      document.addEventListener('astro:page-load', initGildedEdge);
+      function initResponsiveDemos() {
+        const isDesktop = window.innerWidth >= 1024;
+        document.querySelectorAll<HTMLDetailsElement>('details[data-responsive-demo]').forEach((d) => {
+          if (!d.dataset.userToggled) d.open = isDesktop;
+          if (!d.dataset.boundToggle) {
+            d.dataset.boundToggle = '1';
+            d.addEventListener('toggle', () => { d.dataset.userToggled = '1'; });
+          }
+        });
+      }
+      document.addEventListener('astro:page-load', () => { initGildedEdge(); initResponsiveDemos(); });
       initGildedEdge();
+      initResponsiveDemos();
     </script>
 
     <!-- "Back to portfolio": return to exactly where you were (like the browser back button) -->

@@ -4,10 +4,15 @@ import { createShikiHighlighter } from '@unfold-mdx/react/shiki';
 import '@unfold-mdx/react/theme.css';
 import '../styles/unfold-theme.css';
 
-let shikiHighlighter: any = null;
+let darkHighlighter: any = null;
+let lightHighlighter: any = null;
 if (typeof window !== 'undefined') {
-  shikiHighlighter = createShikiHighlighter({
+  darkHighlighter = createShikiHighlighter({
     theme: 'vitesse-dark',
+    langs: ['typescript', 'javascript'],
+  });
+  lightHighlighter = createShikiHighlighter({
+    theme: 'vitesse-light',
     langs: ['typescript', 'javascript'],
   });
 }
@@ -21,11 +26,19 @@ const tabClass = (active: boolean, disabled = false) =>
 
 export default function UnfoldLiveDemo() {
   const [isMounted, setIsMounted] = useState(false);
+  const [isLight, setIsLight] = useState(false);
   const [orientation, setOrientation] = useState<'horizontal' | 'vertical'>('horizontal');
   const [showPane, setShowPane] = useState<Pane>('both');
 
   useEffect(() => {
     setIsMounted(true);
+    setIsLight(document.documentElement.dataset.theme === 'light');
+    const onChange = (e: Event) => {
+      const detail = (e as CustomEvent<{ resolved?: string }>).detail;
+      setIsLight(detail?.resolved === 'light');
+    };
+    window.addEventListener('monograph-theme-change', onChange);
+    return () => window.removeEventListener('monograph-theme-change', onChange);
   }, []);
 
   if (!isMounted) {
@@ -92,7 +105,7 @@ export default function UnfoldLiveDemo() {
           ratio={0.45}
           indicators={true}
           buttonVariant="arrow"
-          highlighter={shikiHighlighter}
+          highlighter={isLight ? lightHighlighter : darkHighlighter}
           highlight={true}
         >
           {/* STEP 1 */}

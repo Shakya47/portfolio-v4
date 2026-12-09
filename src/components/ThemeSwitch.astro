@@ -1,0 +1,65 @@
+---
+// Cycles between system -> light -> dark theme modes using window.__setMonographTheme
+---
+
+<button
+  type="button"
+  data-theme-switch
+  aria-label="Switch color theme"
+  title="Theme: System (click to cycle System / Light / Dark)"
+  class="inline-flex items-center gap-1.5 px-2.5 h-9 border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--accent-amber)] hover:border-[var(--accent-amber)] font-mono text-[10px] uppercase tracking-wider transition-colors duration-200 cursor-pointer select-none"
+>
+  <span data-theme-icon class="inline-flex items-center justify-center w-3.5 h-3.5" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5">
+      <rect x="2" y="3" width="20" height="14" rx="1"></rect>
+      <path d="M8 21h8M12 17v4"></path>
+    </svg>
+  </span>
+  <span data-theme-label>SYS</span>
+</button>
+
+<script>
+  const ORDER = ['system', 'light', 'dark'] as const;
+  type Mode = (typeof ORDER)[number];
+
+  const ICONS: Record<Mode, string> = {
+    system: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5"><rect x="2" y="3" width="20" height="14" rx="1"></rect><path d="M8 21h8M12 17v4"></path></svg>',
+    light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>',
+    dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>',
+  };
+
+  const LABELS: Record<Mode, string> = {
+    system: 'SYS',
+    light: 'LIGHT',
+    dark: 'DARK',
+  };
+
+  function syncButtons() {
+    const mode = ((document.documentElement.dataset.themeMode as Mode) || 'system');
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-switch]').forEach((btn) => {
+      const icon = btn.querySelector('[data-theme-icon]');
+      const label = btn.querySelector('[data-theme-label]');
+      if (icon) icon.innerHTML = ICONS[mode] || ICONS.system;
+      if (label) label.textContent = LABELS[mode] || 'SYS';
+      btn.title = `Theme: ${mode.toUpperCase()} (click to switch)`;
+      btn.setAttribute('aria-label', `Theme: ${mode}. Click to cycle theme.`);
+    });
+  }
+
+  function initThemeSwitch() {
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-switch]').forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', () => {
+        const cur = ((document.documentElement.dataset.themeMode as Mode) || 'system');
+        const next = ORDER[(ORDER.indexOf(cur) + 1) % ORDER.length];
+        (window as any).__setMonographTheme?.(next);
+      });
+    });
+    syncButtons();
+  }
+
+  window.addEventListener('monograph-theme-change', syncButtons);
+  document.addEventListener('astro:page-load', initThemeSwitch);
+  initThemeSwitch();
+</script>

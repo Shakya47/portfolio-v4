@@ -1,9 +1,10 @@
 ---
-// Monochromatic SVG turbulence film-grain overlay (2.8% opacity)
+// Monochromatic SVG turbulence film-grain overlay (adapts to dark & light themes)
 ---
 
 <div 
-  class="fixed inset-0 w-full h-full pointer-events-none z-40 select-none overflow-hidden opacity-[0.028]" 
+  id="film-grain-overlay"
+  class="fixed inset-0 w-full h-full pointer-events-none z-40 select-none overflow-hidden opacity-[0.028] transition-opacity duration-300" 
   aria-hidden="true"
   transition:persist
 >
@@ -15,3 +16,10 @@
     <rect width="100%" height="100%" filter="url(#monograph-grain)" fill="#ECEFF4" />
   </svg>
 </div>
+
+<style is:global>
+  html[data-theme="light"] #film-grain-overlay {
+    filter: invert(1);
+    opacity: 0.032;
+  }
+</style>

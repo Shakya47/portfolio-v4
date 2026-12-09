@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import SocialLinks from '../../components/SocialLinks.astro';
+import ThemeSwitch from '../../components/ThemeSwitch.astro';
 import ZeroKnowledgeSyncWalkthrough from '../../components/walkthroughs/ZeroKnowledgeSyncWalkthrough.tsx';
 ---
 
@@ -9,24 +10,26 @@ import ZeroKnowledgeSyncWalkthrough from '../../components/walkthroughs/ZeroKnow
   description="Case study: designing a server-blind, end-to-end encrypted sync layer using browser Web Crypto APIs and edge workers."
 >
   <!-- Nav -->
-  <nav class="sticky top-0 z-40 bg-[#060709]/80 backdrop-blur-md border-b border-[#1B1E26] px-5 md:px-8 py-4 flex items-center justify-between text-xs font-mono">
+  <nav class="sticky top-0 z-40 bg-[#060709]/80 backdrop-blur-md border-b border-[#1B1E26] px-3.5 sm:px-5 lg:px-8 py-3 lg:py-4 flex items-center justify-between gap-2 text-xs font-mono">
     <a 
-      href="/#projects" data-back-to-portfolio 
-      class="text-[#ECEFF4] hover:text-[#E0A86B] flex items-center space-x-2 transition-colors uppercase tracking-wider"
+      href="/#writing" data-back-to-portfolio 
+      class="text-[#ECEFF4] hover:text-[#E0A86B] flex items-center space-x-1.5 transition-colors uppercase tracking-wider whitespace-nowrap shrink-0"
     >
       <span aria-hidden="true">←</span>
-      <span>BACK TO PORTFOLIO</span>
+      <span class="sm:hidden">PORTFOLIO</span>
+      <span class="hidden sm:inline">BACK TO PORTFOLIO</span>
     </a>
-    <div class="flex items-center gap-4">
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
       <div class="hidden md:flex items-center space-x-3 text-[11px] text-[#6E717A]">
         <span class="w-1.5 h-1.5 bg-[#34D399] shadow-[0_0_8px_#34D399]"></span>
         <span>INDEX [ 06 ] // CRYPTOGRAPHY &amp; EDGE</span>
       </div>
+      <ThemeSwitch />
       <SocialLinks size="sm" />
     </div>
   </nav>
 
-  <main class="w-full min-w-0 max-w-4xl mx-auto px-5 py-12 md:py-20 font-sans space-y-16">
+  <main class="work-main-surface w-full min-w-0 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 lg:py-16 font-sans space-y-10 lg:space-y-14">
     <!-- Header -->
     <header class="space-y-4 border-b border-[#1B1E26] pb-10">
       <div class="flex flex-wrap gap-2 font-mono text-[11px]">
@@ -45,7 +48,7 @@ import ZeroKnowledgeSyncWalkthrough from '../../components/walkthroughs/ZeroKnow
         Server-Blind Sync Layer
       </h1>
 
-      <p class="font-sans text-base sm:text-lg text-[#8E929E] leading-relaxed max-w-2xl font-light">
+      <p class="font-sans text-base sm:text-lg text-[var(--text-hero-body)] leading-relaxed max-w-2xl font-normal">
         Designing a private, end-to-end encrypted synchronization protocol where encryption keys never leave browser memory, and the storage tier remains mathematically blind to payload contents.
       </p>
     </header>
@@ -55,21 +58,21 @@ import ZeroKnowledgeSyncWalkthrough from '../../components/walkthroughs/ZeroKnow
       <h2 class="font-mono text-xs uppercase tracking-[0.15em] text-[#E0A86B] border-b border-[#1B1E26] pb-2 font-medium">
         The Threat Model &amp; Architectural Problem
       </h2>
-      <p class="text-sm text-[#8E929E] leading-relaxed font-light">
+      <p class="text-sm sm:text-base text-[var(--text-hero-body)] leading-relaxed font-normal">
         Traditional cloud sync solutions store user credentials and plaintext records on centralized databases. A compromised server or rogue database dump inevitably compromises user data.
       </p>
-      <p class="text-sm text-[#8E929E] leading-relaxed font-light">
+      <p class="text-sm sm:text-base text-[var(--text-hero-body)] leading-relaxed font-normal">
         In this server-blind architecture, the browser derives two distinct keys from the user's secret passphrase using HKDF (HMAC-based Extract-and-Expand Key Derivation): an authentication token sent to verify write access, and an encryption key that never leaves the client's local memory.
       </p>
     </section>
 
-    <!-- Interactive Unfold-MDX Sequence & Code Walkthrough -->
+    <!-- Interactive Unfold-MDX Sequence & Diagram Walkthrough -->
     <section class="space-y-4">
       <h2 class="font-mono text-xs uppercase tracking-[0.15em] text-[#E0A86B] border-b border-[#1B1E26] pb-2 font-medium">
-        Interactive Sync Sequence &amp; Code Walkthrough
+        Interactive Sync Sequence Walkthrough
       </h2>
-      <p class="text-sm text-[#8E929E] leading-relaxed font-light">
-        Step through the five stages of the zero-knowledge sync protocol below — prose diffs, TypeScript implementation, and the architecture boundary diagram update in lockstep.
+      <p class="text-sm sm:text-base text-[var(--text-hero-body)] leading-relaxed font-normal">
+        Step through the five stages of the zero-knowledge sync protocol below — prose diffs and the architecture boundary diagram update in lockstep.
       </p>
       <ZeroKnowledgeSyncWalkthrough client:only="react" />
     </section>
@@ -82,19 +85,19 @@ import ZeroKnowledgeSyncWalkthrough from '../../components/walkthroughs/ZeroKnow
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
         <div class="p-4 bg-[#060709] border border-[#1B1E26] space-y-2">
           <span class="text-[#E0A86B] font-medium text-xs">01 // LOOKUP ADDRESS</span>
-          <p class="text-[11px] text-[#8E929E] font-sans font-light leading-normal">
+          <p class="text-xs sm:text-sm text-[var(--text-hero-body)] font-sans font-normal leading-relaxed">
             Derived with info tag <code class="text-[#ECEFF4]">"nid-db-address"</code>. Deterministic 32-byte identifier used as the KV lookup key without exposing the token.
           </p>
         </div>
         <div class="p-4 bg-[#060709] border border-[#1B1E26] space-y-2">
           <span class="text-[#34D399] font-medium text-xs">02 // ENCRYPTION KEY</span>
-          <p class="text-[11px] text-[#8E929E] font-sans font-light leading-normal">
+          <p class="text-xs sm:text-sm text-[var(--text-hero-body)] font-sans font-normal leading-relaxed">
             Derived with info tag <code class="text-[#ECEFF4]">"nid-encryption-key"</code>. Non-extractable 256-bit AES-GCM key retained exclusively in browser RAM.
           </p>
         </div>
         <div class="p-4 bg-[#060709] border border-[#1B1E26] space-y-2">
           <span class="text-[#598CAD] font-medium text-xs">03 // VERIFICATION KEY</span>
-          <p class="text-[11px] text-[#8E929E] font-sans font-light leading-normal">
+          <p class="text-xs sm:text-sm text-[var(--text-hero-body)] font-sans font-normal leading-relaxed">
             Derived with info tag <code class="text-[#ECEFF4]">"nid-verification-key"</code>. Signs <code class="text-[#ECEFF4]">"nid-write-auth"</code> via HMAC-SHA256 to prove write ownership.
           </p>
         </div>
@@ -105,13 +108,13 @@ import ZeroKnowledgeSyncWalkthrough from '../../components/walkthroughs/ZeroKnow
     <section class="grid grid-cols-1 md:grid-cols-2 gap-6 border-t border-[#1B1E26] pt-10">
       <div class="reactive-surface p-6 border border-[#1B1E26] space-y-2">
         <h3 class="font-mono text-xs uppercase tracking-wider text-[#E0A86B]">Platform Benefits</h3>
-        <p class="text-xs text-[#8E929E] leading-relaxed font-light">
+        <p class="text-xs sm:text-sm text-[var(--text-hero-body)] leading-relaxed font-normal">
           By offloading all cryptographic operations to the client and deploying an authentication-blind KV worker, users retain full ownership of their notes. Even a full KV dump yields only opaque AES-GCM blobs and public verification keys.
         </p>
       </div>
       <div class="reactive-surface p-6 border border-[#1B1E26] space-y-2">
         <h3 class="font-mono text-xs uppercase tracking-wider text-[#598CAD]">Edge Scalability</h3>
-        <p class="text-xs text-[#8E929E] leading-relaxed font-light">
+        <p class="text-xs sm:text-sm text-[var(--text-hero-body)] leading-relaxed font-normal">
           The Cloudflare Worker runs statelessly at the edge with no VMs or managed databases. Compare-and-Swap (CAS) hash checks prevent concurrent overwrite races while keeping sync latency globally low.
         </p>
       </div>

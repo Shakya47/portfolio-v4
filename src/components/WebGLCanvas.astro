@@ -98,6 +98,7 @@
       uniform vec3 u_trail[TRAIL_N]; // xy = wake point (p-space), z = envelope strength
       uniform float u_dpr;
       uniform float u_presence; // 0 = no pointer/finger, 1 = active; eases in/out
+      uniform float u_light; // 0.0 = dark obsidian, 1.0 = warm paper light mode
 
       vec2 hash2(vec2 p) {
         p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
@@ -251,9 +252,37 @@
         col += goldLight;
 
         float vig = smoothstep(1.45, 0.35, length(uv));
-        col *= vig;
+        vec3 darkCol = col * vig;
 
-        gl_FragColor = vec4(col, 1.0);
+        // ---- Warm archival paper light mode caustics & gold particles ----
+        vec3 paperBase = vec3(0.957, 0.946, 0.922);
+        vec3 paperWarm = vec3(0.902, 0.884, 0.842);
+        vec3 lightCol = mix(paperBase, paperWarm, smoothstep(-0.8, 0.8, uv.y + n1 * 0.25));
+
+        // Rich amber/ochre caustic wave + sunlit crest + slate-blue depth
+        vec3 lightAmberDeep = vec3(0.76, 0.47, 0.16);
+        vec3 lightAmberCrest = vec3(0.98, 0.86, 0.64);
+        vec3 lightSlate = vec3(0.30, 0.50, 0.66);
+
+        float lightSlit = clamp(slitGlow * (0.68 + mouseWave * 0.35), 0.0, 0.72);
+        float lightCrest = smoothstep(0.35, 0.95, slitGlow * 0.85);
+        float lightCaustic = clamp(causticField * 0.45 + slitGlow * 0.15, 0.0, 0.48);
+
+        lightCol = mix(lightCol, lightSlate, lightCaustic * 0.48);
+        lightCol = mix(lightCol, lightAmberDeep, lightSlit * 0.58);
+        lightCol = mix(lightCol, lightAmberCrest, lightCrest * 0.42);
+        lightCol = mix(lightCol, vec3(0.16, 0.62, 0.44), smoothstep(0.70, 0.98, n3) * 0.14);
+
+        // Burnished gold & sunlit diamond flecks carried by the fluid wake
+        vec3 lightGoldDark = vec3(0.66, 0.36, 0.06);
+        vec3 lightGoldBright = vec3(0.92, 0.66, 0.22);
+        float fleckMask1 = clamp((glow1 * 0.28 + core1 * 0.85) * c1, 0.0, 1.0);
+        float fleckMask2 = clamp((glow2 * 0.30 + core2 * 0.90) * c2, 0.0, 1.0);
+        float fleckBoost = 0.85 + fluidLuminance * 0.55 + mouseWave * 0.45 + wakeGlint * 0.45;
+        vec3 fleckTone = mix(lightGoldDark, lightGoldBright, clamp(fluidLuminance * 0.6, 0.0, 1.0));
+        lightCol = mix(lightCol, fleckTone, clamp((fleckMask1 + fleckMask2) * 0.78 * fleckBoost, 0.0, 0.92));
+
+        gl_FragColor = vec4(mix(darkCol, lightCol, u_light), 1.0);
       }
     `;
 
@@ -299,7 +328,19 @@
     const uScrollVelocity = gl.getUniformLocation(prog, 'u_scroll_velocity');
     const uDpr = gl.getUniformLocation(prog, 'u_dpr');
     const uPresence = gl.getUniformLocation(prog, 'u_presence');
+    const uLight = gl.getUniformLocation(prog, 'u_light');
     const uTrail = gl.getUniformLocation(prog, 'u_trail[0]');
+
+    let targetLight = document.documentElement.dataset.theme === 'light' ? 1.0 : 0.0;
+    let currentLight = targetLight;
+    window.addEventListener('monograph-theme-change', (e: Event) => {
+      const detail = (e as CustomEvent<{ resolved?: string }>).detail;
+      targetLight = detail?.resolved === 'light' ? 1.0 : 0.0;
+      if (prefersReducedMotion) {
+        currentLight = targetLight;
+        render(performance.now());
+      }
+    });
 
     // Frame-rate independent smoothing: 1 - e^(-dt/tau)
     const ease = (dt: number, tau: number) => 1 - Math.exp(-dt / tau);
@@ -415,6 +456,7 @@
       stage2.y += (stage1.y - stage2.y) * k2;
 
       currentScroll += (targetScroll - currentScroll) * ease(dt, 0.25);
+      currentLight += (targetLight - currentLight) * ease(dt, 0.22);
       scrollVelocity *= Math.exp(-dt / 0.2);
 
       // Drop wake stamps along the smoothed cursor path
@@ -448,6 +490,7 @@
       if (uScrollVelocity) gl.uniform1f(uScrollVelocity, scrollVelocity);
       if (uDpr) gl.uniform1f(uDpr, getDpr());
       if (uPresence) gl.uniform1f(uPresence, presence);
+      if (uLight) gl.uniform1f(uLight, currentLight);
       if (uTrail) gl.uniform3fv(uTrail, trailUniform);
 
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

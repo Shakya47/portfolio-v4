@@ -101,7 +101,7 @@
   outline-offset: 2px;
 }
 
-.unfold-themed [data-unfold-controls] > button[aria-disabled="true"] { opacity: 0.3; }
+.unfold-themed [data-unfold-controls] > button[aria-disabled="true"] { opacity: 0.48; }
 
 /* Indicators: squares, like the waypoint dock */
 .unfold-themed [data-unfold-indicators] { gap: 8px; }
@@ -150,6 +150,34 @@
   background: #E0A86B;
 }
 
+@media (max-width: 767px) {
+  .unfold-themed [data-unfold-root][data-orientation="horizontal"] > [data-unfold-panes] {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .unfold-themed [data-unfold-root][data-orientation="horizontal"] > [data-unfold-panes] > [data-unfold-pane="prose"],
+  .unfold-themed [data-unfold-root][data-orientation="horizontal"] > [data-unfold-panes] > [data-unfold-pane="code"],
+  .unfold-themed [data-unfold-root][data-orientation="horizontal"] > [data-unfold-panes] > [data-unfold-pane="slot"] {
+    flex: none !important;
+    width: 100% !important;
+  }
+
+  .unfold-themed [data-unfold-resizer] {
+    display: none;
+  }
+
+  .unfold-themed [data-unfold-controls] {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .unfold-themed [data-unfold-controls] > button {
+    padding: 8px 12px;
+  }
+}
+
 .unfold-themed [data-unfold-visual-highlight="true"] {
   outline: none;
   filter: drop-shadow(0 0 8px rgba(224, 168, 107, 0.55));
@@ -174,4 +202,103 @@
 @keyframes unfold-enter-gold {
   0%   { background-color: rgba(224, 168, 107, 0.14); }
   100% { background-color: transparent; }
+}
+
+/* Light monograph variant (automatic when html[data-theme="light"]) */
+html[data-theme="light"] .unfold-themed {
+  --unfold-prose-color: #14161B;
+  --unfold-prose-muted: #5C6270;
+  --unfold-code-bg: #FAF9F6;
+  --unfold-code-border: #E2DFD7;
+  --unfold-code-text: #14161B;
+  --unfold-highlight: rgba(168, 100, 30, 0.55);
+  --unfold-highlight-bg: rgba(168, 100, 30, 0.1);
+  --unfold-btn-bg: #FFFFFF;
+  --unfold-btn-border: #D9D5CC;
+  --unfold-btn-text: #14161B;
+  --unfold-btn-hover-bg: #F2EFE8;
+  --unfold-dot-bg: #D5D1C7;
+  --unfold-dot-active: #A8641E;
+}
+
+html[data-theme="light"] .unfold-themed [data-unfold-pane="prose"] {
+  color: #4B505C;
+}
+
+html[data-theme="light"] .unfold-themed [data-sentence="equal"] {
+  color: #5C6270;
+}
+
+html[data-theme="light"] .unfold-themed [data-sentence="added"] {
+  color: #14161B;
+  border-color: var(--unfold-highlight);
+  background: var(--unfold-highlight-bg);
+}
+
+html[data-theme="light"] .unfold-themed [data-unfold-pane="code"] {
+  border-color: #E2DFD7;
+  background: #FAF9F6;
+}
+
+html[data-theme="light"] .unfold-themed [data-unfold-pane="slot"] {
+  border-color: #E2DFD7;
+  background: #FAF9F6;
+}
+
+html[data-theme="light"] .unfold-themed [data-unfold-resizer] {
+  background: #E2DFD7;
+}
+
+html[data-theme="light"] .unfold-themed [data-unfold-resizer]:hover,
+html[data-theme="light"] .unfold-themed [data-unfold-resizer][data-dragging="true"] {
+  background: #A8641E;
+}
+
+html[data-theme="light"] .unfold-themed [data-unfold-controls] > button {
+  background: #FFFFFF;
+  border-color: #D9D5CC;
+  color: #14161B;
+}
+
+html[data-theme="light"] .unfold-themed [data-unfold-controls] > button:hover:not([aria-disabled="true"]) {
+  background: #F2EFE8;
+  border-color: rgba(168, 100, 30, 0.65);
+  color: #A8641E;
+}
+
+html[data-theme="light"] .unfold-themed [data-unfold-dot] {
+  background: #D5D1C7;
+}
+
+html[data-theme="light"] .unfold-themed [data-unfold-dot][data-active="true"] {
+  background: #A8641E;
+  box-shadow: 0 0 8px rgba(168, 100, 30, 0.35);
+}
+
+html[data-theme="light"] .unfold-themed [data-unfold-visual-highlight="true"] {
+  filter: drop-shadow(0 0 6px rgba(168, 100, 30, 0.45));
+}
+
+html[data-theme="light"] .unfold-themed [data-enter="true"] {
+  animation: unfold-enter-gold-light 0.55s ease-out;
+}
+
+@keyframes unfold-enter-gold-light {
+  0%   { background-color: rgba(168, 100, 30, 0.24); }
+  100% { background-color: rgba(168, 100, 30, 0.1); }
+}
+
+html[data-theme="light"] .unfold-themed svg [data-unfold-visual-highlight="true"] rect,
+html[data-theme="light"] .unfold-themed svg [data-unfold-visual-highlight="true"] path,
+html[data-theme="light"] .unfold-themed svg [data-unfold-visual-highlight="true"] line,
+html[data-theme="light"] .unfold-themed svg rect[data-unfold-visual-highlight="true"],
+html[data-theme="light"] .unfold-themed svg path[data-unfold-visual-highlight="true"],
+html[data-theme="light"] .unfold-themed svg line[data-unfold-visual-highlight="true"] {
+  stroke: #A8641E !important;
+  stroke-width: 2px;
+}
+
+html[data-theme="light"] .unfold-themed svg [data-unfold-visual-highlight="true"] text,
+html[data-theme="light"] .unfold-themed svg text[data-unfold-visual-highlight="true"] {
+  fill: #A8641E !important;
 }

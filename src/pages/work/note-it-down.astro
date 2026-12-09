@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import SocialLinks from '../../components/SocialLinks.astro';
+import ThemeSwitch from '../../components/ThemeSwitch.astro';
 import ProjectLinks from '../../components/ProjectLinks.astro';
 import ProjectVideo from '../../components/ProjectVideo.astro';
 import NoteItDownWalkthrough from '../../components/walkthroughs/NoteItDownWalkthrough.tsx';
@@ -11,24 +12,26 @@ import NoteItDownWalkthrough from '../../components/walkthroughs/NoteItDownWalkt
   description="Note It Down: a Chrome extension with a floating Picture-in-Picture editor and a phone app, synced end-to-end encrypted through a Cloudflare Worker you own."
 >
   <!-- Nav -->
-  <nav class="sticky top-0 z-40 bg-[#060709]/80 backdrop-blur-md border-b border-[#1B1E26] px-5 md:px-8 py-4 flex items-center justify-between text-xs font-mono">
+  <nav class="sticky top-0 z-40 bg-[#060709]/80 backdrop-blur-md border-b border-[#1B1E26] px-3.5 sm:px-5 lg:px-8 py-3 lg:py-4 flex items-center justify-between gap-2 text-xs font-mono">
     <a 
       href="/#project-card-note-it-down" data-back-to-portfolio 
-      class="text-[#ECEFF4] hover:text-[#E0A86B] flex items-center space-x-2 transition-colors uppercase tracking-wider"
+      class="text-[#ECEFF4] hover:text-[#E0A86B] flex items-center space-x-1.5 transition-colors uppercase tracking-wider whitespace-nowrap shrink-0"
     >
       <span aria-hidden="true">←</span>
-      <span>BACK TO PORTFOLIO</span>
+      <span class="sm:hidden">PORTFOLIO</span>
+      <span class="hidden sm:inline">BACK TO PORTFOLIO</span>
     </a>
-    <div class="flex items-center gap-4">
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
       <div class="hidden md:flex items-center space-x-3 text-[11px] text-[#6E717A]">
         <span class="w-1.5 h-1.5 bg-[#34D399] shadow-[0_0_8px_#34D399]"></span>
         <span>INDEX [ 03 ] // OPEN SOURCE</span>
       </div>
+      <ThemeSwitch />
       <SocialLinks size="sm" />
     </div>
   </nav>
 
-  <main class="w-full min-w-0 max-w-4xl mx-auto px-5 py-12 md:py-20 font-sans space-y-16">
+  <main class="work-main-surface w-full min-w-0 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 lg:py-16 font-sans space-y-10 lg:space-y-14">
     <!-- Header -->
     <header class="space-y-4 border-b border-[#1B1E26] pb-10">
       <div class="flex flex-wrap gap-2 font-mono text-[11px]">
@@ -41,7 +44,7 @@ import NoteItDownWalkthrough from '../../components/walkthroughs/NoteItDownWalkt
         Note It Down
       </h1>
 
-      <p class="font-sans text-base sm:text-lg text-[#8E929E] leading-relaxed max-w-2xl font-light">
+      <p class="font-sans text-base sm:text-lg text-[var(--text-hero-body)] leading-relaxed max-w-2xl font-normal">
         A note-taking Chrome extension with a floating Picture-in-Picture editor, plus a small phone app. Notes sync between your devices through a Cloudflare Worker you own, encrypted before they leave the device.
       </p>
 
@@ -57,7 +60,13 @@ import NoteItDownWalkthrough from '../../components/walkthroughs/NoteItDownWalkt
         <span class="w-1.5 h-1.5 bg-[#E0A86B]"></span>
         <span>Product Walkthrough</span>
       </div>
-      <ProjectVideo src="/videos/note-it-down-demo.mp4" poster="/videos/note-it-down-poster.webp" title="Note It Down" caption="Note It Down in 47 seconds" credit="Music: Sascha Ende, ende.app (CC BY 4.0)" />
+      <details data-responsive-demo class="group/demo">
+        <summary class="list-none cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 bg-[#060709] border border-[#1B1E26] hover:border-[#E0A86B] font-mono text-[10px] uppercase tracking-wider text-[#ECEFF4] hover:text-[#E0A86B] transition-colors select-none mb-2">
+          <span class="text-[#E0A86B] transition-transform duration-200 group-open/demo:rotate-90" aria-hidden="true">▶</span>
+          <span>Watch Demo Video (47s)</span>
+        </summary>
+        <ProjectVideo src="/videos/note-it-down-demo.mp4" poster="/videos/note-it-down-poster.webp" title="Note It Down" caption="Note It Down in 47 seconds" credit="Music: Sascha Ende, ende.app (CC BY 4.0)" />
+      </details>
     </section>
 
     <!-- Context -->
@@ -66,10 +75,10 @@ import NoteItDownWalkthrough from '../../components/walkthroughs/NoteItDownWalkt
         <h2 class="font-mono text-xs uppercase tracking-[0.15em] text-[#E0A86B] border-b border-[#1B1E26] pb-2 font-medium">
           Context &amp; Design Rationale
         </h2>
-        <p class="text-sm text-[#8E929E] leading-relaxed font-light">
+        <p class="text-sm sm:text-base text-[var(--text-hero-body)] leading-relaxed font-normal">
           Quick notes belong next to what you are doing, not in another tab. Note It Down opens a notes drawer on any page and can pop a note into an always-on-top Picture-in-Picture window, so it stays visible as you switch tabs. The floating window is powered by <a href="/work/pip-it-up" class="text-[#E0A86B] hover:underline">Pip-It-Up</a>, my own open-source Document Picture-in-Picture library.
         </p>
-        <p class="text-sm text-[#8E929E] leading-relaxed font-light">
+        <p class="text-sm sm:text-base text-[var(--text-hero-body)] leading-relaxed font-normal">
           Sync is optional and owned by you. A one-click deploy puts a tiny worker on your own Cloudflare account. It acts as a mailbox that stores one encrypted blob per sync ID, so there are no accounts and no third party that can read your notes. The same URL serves the installable phone app.
         </p>
       </div>
@@ -113,17 +122,17 @@ import NoteItDownWalkthrough from '../../components/walkthroughs/NoteItDownWalkt
         <div class="reactive-surface p-5 border border-[#1B1E26] space-y-2">
           <div class="text-[10px] text-[#598CAD] uppercase tracking-wider">01 // Extension</div>
           <div class="font-serif text-xl text-[#ECEFF4] font-normal">Drawer &amp; editor</div>
-          <p class="font-sans text-xs text-[#8E929E] leading-relaxed font-light">Notes live in Chrome on your computer. A background service worker saves them and runs sync.</p>
+          <p class="font-sans text-xs sm:text-sm text-[var(--text-hero-body)] leading-relaxed font-normal">Notes live in Chrome on your computer. A background service worker saves them and runs sync.</p>
         </div>
         <div class="reactive-surface p-5 border border-[#1B1E26] space-y-2">
           <div class="text-[10px] text-[#E0A86B] uppercase tracking-wider">02 // Worker</div>
           <div class="font-serif text-xl text-[#ECEFF4] font-normal">Encrypted mailbox</div>
-          <p class="font-sans text-xs text-[#8E929E] leading-relaxed font-light">Keeps one locked blob per sync ID and only accepts a replacement from someone holding the token.</p>
+          <p class="font-sans text-xs sm:text-sm text-[var(--text-hero-body)] leading-relaxed font-normal">Keeps one locked blob per sync ID and only accepts a replacement from someone holding the token.</p>
         </div>
         <div class="reactive-surface p-5 border border-[#1B1E26] space-y-2">
           <div class="text-[10px] text-[#34D399] uppercase tracking-wider">03 // Phone app</div>
           <div class="font-serif text-xl text-[#ECEFF4] font-normal">Installable PWA</div>
-          <p class="font-sans text-xs text-[#8E929E] leading-relaxed font-light">Notes in IndexedDB, synced through the same mailbox, and available offline once loaded.</p>
+          <p class="font-sans text-xs sm:text-sm text-[var(--text-hero-body)] leading-relaxed font-normal">Notes in IndexedDB, synced through the same mailbox, and available offline once loaded.</p>
         </div>
       </div>
     </section>
@@ -153,7 +162,7 @@ import NoteItDownWalkthrough from '../../components/walkthroughs/NoteItDownWalkt
             <div class="text-[#598CAD] font-medium mt-1">Stores a blob it cannot read</div>
           </div>
         </div>
-        <ol class="font-sans text-xs text-[#8E929E] leading-relaxed font-light space-y-1.5 list-decimal pl-5 pt-2">
+        <ol class="font-sans text-xs sm:text-sm text-[var(--text-hero-body)] leading-relaxed font-normal space-y-2 list-decimal pl-5 pt-2">
           <li>Download the encrypted blob and decrypt it with the token.</li>
           <li>Merge with local notes. If only one side changed a note, that change wins; if both did, the newer edit keeps the note and the other is saved as a conflict copy. Nothing is silently lost.</li>
           <li>Encrypt the result and upload, but only if something changed. If another device wrote first, the upload is rejected and the device re-downloads, re-merges and retries.</li>
@@ -172,7 +181,7 @@ import NoteItDownWalkthrough from '../../components/walkthroughs/NoteItDownWalkt
       <h2 class="font-mono text-xs uppercase tracking-[0.15em] text-[#E0A86B] border-b border-[#1B1E26] pb-2 font-medium">
         Powered by Pip-It-Up: Interactive Walkthrough
       </h2>
-      <p class="text-sm text-[#8E929E] leading-relaxed font-light">
+      <p class="text-sm sm:text-base text-[var(--text-hero-body)] leading-relaxed font-normal">
         Step through how <code class="font-mono text-xs text-[#ECEFF4]">EditorOverlay.tsx</code> uses <code class="font-mono text-xs text-[#ECEFF4]">@pip-it-up/react</code>, Shadow DOM isolation, and IndexedDB persistence.
       </p>
       <NoteItDownWalkthrough client:only="react" />
