@@ -14,6 +14,7 @@ export interface ProjectItem {
   npmUrl?: string;
   npmLabel?: string;
   storeUrl?: string;
+  pluginUrl?: string;
   siteUrl?: string;
   video?: { src: string; poster: string; caption: string; credit?: string };
   hasSandbox?: boolean;
@@ -55,12 +56,14 @@ export const oneDock = {
   stack: ["TypeScript", "MCP", "MCP Apps", "Cloudflare Workers", "PostgreSQL"],
   href: "/work/onedock",
   githubUrl: "https://github.com/onedock-dev/apps",
+  pluginUrl: "https://claude.ai/plugins/id/plugin_01N5wjkzK5Dh6kiiiW4sGecb",
   siteUrl: "https://onedock.dev",
   video: { src: "/videos/onedock-demo.mp4", poster: "/videos/onedock-poster.webp", caption: "Adjust a bill split inside AI chat" }
 } satisfies ProjectItem;
 
 export const selectedProjects: ProjectItem[] = [
   {
+  oneDock,
     id: "pip-it-up",
     category: "open-source",
     categoryLabel: "OPEN SOURCE",
@@ -109,8 +112,7 @@ export const selectedProjects: ProjectItem[] = [
     storeUrl: "https://chromewebstore.google.com/detail/mjehcejdcfanadklffmdifdmpdacfmie",
     siteUrl: "https://nid.saurabhshakya.dev",
     video: { src: "/videos/note-it-down-demo.mp4", poster: "/videos/note-it-down-poster.webp", caption: "Keep a note on top and sync it to your phone" }
-  },
-  oneDock
+  }
 ];
 
 export const careerChronicle: CareerItem[] = [

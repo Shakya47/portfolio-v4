@@ -223,7 +223,21 @@ const tabs = [
             )}
 
             {project.id === 'onedock' && (
-              <p class="py-2 leading-relaxed text-[#8E929E]">The assistant calls a tool via MCP. The chat client loads its interactive UI in the conversation.</p>
+              <div class="py-2 flex flex-col items-center justify-center text-[10px] text-[#8E929E] space-y-2">
+                <svg class="w-full h-16" viewBox="0 0 240 60" fill="none" role="img" aria-label="An assistant tool call fetches an MCP UI resource and renders an interactive app inside the chat">
+                  <rect x="6" y="14" width="62" height="32" stroke="#1B1E26" fill="#0D0F14" />
+                  <text x="37" y="33" fill="#ECEFF4" font-size="8.5" text-anchor="middle" font-family="monospace">TOOL CALL</text>
+                  <path d="M70 30 H84" stroke="#E0A86B" />
+                  <path d="M80 26 L86 30 L80 34" fill="#E0A86B" />
+                  <rect x="88" y="14" width="64" height="32" stroke="#E0A86B" fill="#12141C" />
+                  <text x="120" y="33" fill="#E0A86B" font-size="8.5" text-anchor="middle" font-family="monospace">ui:// HTML</text>
+                  <path d="M154 30 H168" stroke="#34D399" />
+                  <path d="M164 26 L170 30 L164 34" fill="#34D399" />
+                  <rect x="172" y="14" width="62" height="32" stroke="#34D399" fill="#0D0F14" />
+                  <text x="203" y="33" fill="#34D399" font-size="8.5" text-anchor="middle" font-family="monospace">CHAT APP</text>
+                </svg>
+                <span class="text-[10px] text-[#6E717A]">MCP tool metadata → inline interactive UI</span>
+              </div>
             )}
 
             <!-- External Links -->
@@ -242,6 +256,11 @@ const tabs = [
                 {project.storeUrl && (
                   <a href={project.storeUrl} target="_blank" rel="noopener noreferrer" class="text-[#6E717A] hover:text-[#ECEFF4] flex items-center space-x-1 focus-visible:outline-none transition-colors">
                     <span>CHROME STORE</span><span aria-hidden="true">↗</span>
+                  </a>
+                )}
+                {project.pluginUrl && (
+                  <a href={project.pluginUrl} target="_blank" rel="noopener noreferrer" class="text-[#6E717A] hover:text-[#ECEFF4] flex items-center space-x-1 focus-visible:outline-none transition-colors">
+                    <span>CLAUDE PLUGIN</span><span aria-hidden="true">↗</span>
                   </a>
                 )}
                 {project.siteUrl && (
