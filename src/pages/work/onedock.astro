@@ -1,0 +1,35 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ProjectLinks from '../../components/ProjectLinks.astro';
+import ProjectVideo from '../../components/ProjectVideo.astro';
+import ThemeSwitch from '../../components/ThemeSwitch.astro';
+import { oneDock } from '../../data/portfolio';
+---
+
+<Layout title="OneDock — Interactive apps for AI chat" description={oneDock.narrative}>
+  <nav class="sticky top-0 z-40 flex items-center justify-between gap-4 bg-[#060709]/80 px-4 py-3 backdrop-blur-md sm:px-8">
+    <a href="/#project-card-onedock" class="font-mono text-xs uppercase text-[#ECEFF4] hover:text-[#E0A86B]">← Selected works</a>
+    <ThemeSwitch />
+  </nav>
+
+  <main class="work-main-surface mx-auto w-full max-w-4xl space-y-10 px-4 py-10 font-sans sm:px-8 lg:py-16">
+    <header class="space-y-4 border-b border-[#1B1E26] pb-8">
+      <h1 class="font-serif text-4xl text-[#ECEFF4] sm:text-6xl">OneDock</h1>
+      <p class="max-w-2xl text-base leading-relaxed text-[var(--text-hero-body)] sm:text-lg">{oneDock.narrative}</p>
+      <ProjectLinks name={oneDock.title} links={[
+        { kind: 'Site', label: 'onedock.dev', href: oneDock.siteUrl },
+        { kind: 'GitHub', label: 'OneDock Apps', href: oneDock.githubUrl },
+      ]} />
+    </header>
+
+    <ProjectVideo {...oneDock.video} title={oneDock.title} />
+
+    <section class="max-w-2xl space-y-4 leading-relaxed text-[var(--text-hero-body)]">
+      <h2 class="font-serif text-2xl text-[#ECEFF4]">What I built</h2>
+      <p>
+        OneDock brings tools such as bill splitting, time zone planning, and color contrast checking into Claude and ChatGPT. The hosted apps use a shared MCP gateway. The public apps repository contains the tools and their interfaces, along with local apps such as Agent Radar for inspecting coding-agent sessions.
+      </p>
+      <a class="inline-block text-[#E0A86B] underline" href="/writing/onedock-mcp-apps">Read how the tool call opens an app inside chat →</a>
+    </section>
+  </main>
+</Layout>

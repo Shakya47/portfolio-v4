@@ -5,7 +5,11 @@ import ThemeSwitch from '../../components/ThemeSwitch.astro';
 import PipItUpDemo from '../../components/PipItUpDemo.tsx';
 import ProjectLinks from '../../components/ProjectLinks.astro';
 import ProjectVideo from '../../components/ProjectVideo.astro';
+import { releases, selectedProjects } from '../../data/portfolio';
 import PipItUpWalkthrough from '../../components/walkthroughs/PipItUpWalkthrough.tsx';
+
+const project = selectedProjects.find(({ id }) => id === 'pip-it-up')!;
+
 ---
 
 <Layout 
@@ -55,8 +59,8 @@ import PipItUpWalkthrough from '../../components/walkthroughs/PipItUpWalkthrough
         Float any React component into a native desktop Document Picture-in-Picture window while keeping DOM state and stylesheets in sync.
       </p>
       <ProjectLinks name="Pip-It-Up" links={[
-        { kind: 'npm', label: '@pip-it-up/core', href: 'https://www.npmjs.com/package/@pip-it-up/core' },
-        { kind: 'npm', label: '@pip-it-up/react', href: 'https://www.npmjs.com/package/@pip-it-up/react' },
+        { kind: 'npm', label: `@pip-it-up/core ${releases.pipItUpCore}`, href: 'https://www.npmjs.com/package/@pip-it-up/core' },
+        { kind: 'npm', label: `@pip-it-up/react ${releases.pipItUpReact}`, href: 'https://www.npmjs.com/package/@pip-it-up/react' },
         { kind: 'GitHub', label: 'Shakya47/pip-it-up', href: 'https://github.com/Shakya47/pip-it-up' },
         { kind: 'Docs', label: 'pipitup.dev', href: 'https://pipitup.dev' },
       ]} />
@@ -71,9 +75,9 @@ import PipItUpWalkthrough from '../../components/walkthroughs/PipItUpWalkthrough
       <details data-responsive-demo class="group/demo">
         <summary class="list-none cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 bg-[#060709] border border-[#1B1E26] hover:border-[#E0A86B] font-mono text-[10px] uppercase tracking-wider text-[#ECEFF4] hover:text-[#E0A86B] transition-colors select-none mb-2">
           <span class="text-[#E0A86B] transition-transform duration-200 group-open/demo:rotate-90" aria-hidden="true">▶</span>
-          <span>Watch Demo Video (55s)</span>
+          <span>Watch Demo Video (29s)</span>
         </summary>
-        <ProjectVideo src="/videos/pip-it-up-demo.mp4" poster="/videos/pip-it-up-poster.webp" title="Pip-It-Up" caption="Pip-It-Up in 55 seconds" credit="Music: Sascha Ende, ende.app (CC BY 4.0)" />
+        <ProjectVideo {...project.video!} title={project.title} />
       </details>
     </section>
 

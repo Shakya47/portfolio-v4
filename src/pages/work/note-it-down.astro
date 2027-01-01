@@ -4,7 +4,11 @@ import SocialLinks from '../../components/SocialLinks.astro';
 import ThemeSwitch from '../../components/ThemeSwitch.astro';
 import ProjectLinks from '../../components/ProjectLinks.astro';
 import ProjectVideo from '../../components/ProjectVideo.astro';
+import { releases, selectedProjects } from '../../data/portfolio';
 import NoteItDownWalkthrough from '../../components/walkthroughs/NoteItDownWalkthrough.tsx';
+
+const project = selectedProjects.find(({ id }) => id === 'note-it-down')!;
+
 ---
 
 <Layout 
@@ -50,7 +54,8 @@ import NoteItDownWalkthrough from '../../components/walkthroughs/NoteItDownWalkt
 
       <ProjectLinks name="Note It Down" links={[
         { kind: 'GitHub', label: 'Shakya47/note-it-down', href: 'https://github.com/Shakya47/note-it-down' },
-        { kind: 'Chrome', label: 'Web Store', href: 'https://chromewebstore.google.com/detail/mjehcejdcfanadklffmdifdmpdacfmie' },
+        { kind: 'Chrome', label: `Web Store ${releases.noteItDown}`, href: project.storeUrl! },
+        { kind: 'Web App', label: 'Note It Down', href: project.siteUrl! },
       ]} />
     </header>
 
@@ -63,9 +68,9 @@ import NoteItDownWalkthrough from '../../components/walkthroughs/NoteItDownWalkt
       <details data-responsive-demo class="group/demo">
         <summary class="list-none cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 bg-[#060709] border border-[#1B1E26] hover:border-[#E0A86B] font-mono text-[10px] uppercase tracking-wider text-[#ECEFF4] hover:text-[#E0A86B] transition-colors select-none mb-2">
           <span class="text-[#E0A86B] transition-transform duration-200 group-open/demo:rotate-90" aria-hidden="true">▶</span>
-          <span>Watch Demo Video (47s)</span>
+          <span>Watch Demo Video (28s)</span>
         </summary>
-        <ProjectVideo src="/videos/note-it-down-demo.mp4" poster="/videos/note-it-down-poster.webp" title="Note It Down" caption="Note It Down in 47 seconds" credit="Music: Sascha Ende, ende.app (CC BY 4.0)" />
+        <ProjectVideo {...project.video!} title={project.title} />
       </details>
     </section>
 
