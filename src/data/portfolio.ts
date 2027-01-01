@@ -121,7 +121,7 @@ export const careerChronicle: CareerItem[] = [
     period: "Dec 2023 – Present",
     current: true,
     highlights: [
-      "Led frontend architecture and performance optimization for a cloud-native lending platform serving top-5 US banks, owning end-to-end delivery across UI, API design, and production debugging.",
+      "Led frontend architecture and performance optimization for a cloud-native lending platform serving large US banks, owning end-to-end delivery across UI, API design, and production debugging.",
       "Re-architected a critical pricing engine pipeline across Angular and Kotlin APIs, cutting response time by 89% (9 min to ~1 min) and payload size from 240 MB to ~3 MB, eliminating UI freezes and enabling real-time data exploration.",
       "Built Concession Management, a pricing-exception approval workflow, end-to-end across 3 repositories using Angular, TypeScript, Kotlin, Spring Boot, Java, and MongoDB, delivering 18 REST API endpoints for the approver queue, multi-round negotiation, document upload, and bulk approvals.",
       "Designed role-based access control (RBAC) with tier-based approval rules that prevent self-approval, enforced by one shared authorization check across all read and write paths with automated tests that fail the build on any mismatch; fixed 4 pricing-accuracy defects, including one that saved the wrong negotiated amount.",
