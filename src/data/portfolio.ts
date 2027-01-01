@@ -62,8 +62,8 @@ export const oneDock = {
 } satisfies ProjectItem;
 
 export const selectedProjects: ProjectItem[] = [
-  {
   oneDock,
+  {
     id: "pip-it-up",
     category: "open-source",
     categoryLabel: "OPEN SOURCE",
@@ -171,7 +171,7 @@ export const contributions: ContributionItem[] = [
     summary: "How an MCP tool call opens a bill splitter you can adjust inside the conversation.",
     tags: ["Article", "MCP Apps"],
     kind: "article",
-    url: "/writing/onedock-mcp-apps"
+    url: "/work/onedock#technical-deep-dive"
   },
   {
     date: "DEC 2026",
