@@ -5,6 +5,9 @@ import ThemeSwitch from '../../components/ThemeSwitch.astro';
 import UnfoldLiveDemo from '../../components/UnfoldLiveDemo.tsx';
 import UnfoldMdxWalkthrough from '../../components/walkthroughs/UnfoldMdxWalkthrough.tsx';
 import ProjectLinks from '../../components/ProjectLinks.astro';
+import { releases, selectedProjects } from '../../data/portfolio';
+
+const project = selectedProjects.find(({ id }) => id === 'unfold-mdx')!;
 ---
 
 <Layout 
@@ -24,7 +27,7 @@ import ProjectLinks from '../../components/ProjectLinks.astro';
     <div class="flex items-center gap-2 sm:gap-3 shrink-0">
       <div class="hidden md:flex items-center space-x-3 text-[11px] text-[#6E717A]">
         <span class="w-1.5 h-1.5 bg-[#34D399] shadow-[0_0_8px_#34D399]"></span>
-        <span>INDEX [ 02 ] // OPEN SOURCE</span>
+        <span>INDEX [ 03 ] // OPEN SOURCE</span>
       </div>
       <ThemeSwitch />
       <SocialLinks size="sm" />
@@ -54,8 +57,9 @@ import ProjectLinks from '../../components/ProjectLinks.astro';
         A progressive disclosure library for technical documentation and interactive blog essays. Highlights code and prose diffs sentence-by-sentence as readers navigate across understanding tiers.
       </p>
       <ProjectLinks name="Unfold-MDX" links={[
-        { kind: 'npm', label: '@unfold-mdx/react', href: 'https://www.npmjs.com/package/@unfold-mdx/react' },
+        { kind: 'npm', label: `@unfold-mdx/react ${releases.unfoldMdx}`, href: 'https://www.npmjs.com/package/@unfold-mdx/react' },
         { kind: 'GitHub', label: 'Shakya47/unfold-mdx', href: 'https://github.com/Shakya47/unfold-mdx' },
+        { kind: 'Live Demo', label: 'Unfold-MDX', href: project.siteUrl! },
       ]} />
     </header>
 

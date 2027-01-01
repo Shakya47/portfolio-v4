@@ -14,6 +14,7 @@ export interface ProjectItem {
   npmUrl?: string;
   npmLabel?: string;
   storeUrl?: string;
+  pluginUrl?: string;
   siteUrl?: string;
   video?: { src: string; poster: string; caption: string; credit?: string };
   hasSandbox?: boolean;
@@ -37,7 +38,31 @@ export interface ContributionItem {
   url: string;
 }
 
+export const releases = {
+  pipItUpCore: "0.4.1",
+  pipItUpReact: "0.4.1",
+  unfoldMdx: "0.1.0",
+  noteItDown: "1.0.1",
+} as const;
+
+export const oneDock = {
+  id: "onedock",
+  category: "open-source",
+  categoryLabel: "OPEN SOURCE",
+  badge: "MCP APPS",
+  title: "OneDock",
+  role: "Builder / Maintainer",
+  narrative: "A catalog and gateway for interactive apps in AI chat. An assistant can call a tool, then open its interface so you can adjust the result in the conversation.",
+  stack: ["TypeScript", "MCP", "MCP Apps", "Cloudflare Workers", "PostgreSQL"],
+  href: "/work/onedock",
+  githubUrl: "https://github.com/onedock-dev/apps",
+  pluginUrl: "https://claude.ai/plugins/id/plugin_01N5wjkzK5Dh6kiiiW4sGecb",
+  siteUrl: "https://onedock.dev",
+  video: { src: "/videos/onedock-demo.mp4", poster: "/videos/onedock-poster.webp", caption: "Adjust a bill split inside AI chat" }
+} satisfies ProjectItem;
+
 export const selectedProjects: ProjectItem[] = [
+  oneDock,
   {
     id: "pip-it-up",
     category: "open-source",
@@ -53,7 +78,7 @@ export const selectedProjects: ProjectItem[] = [
     githubUrl: "https://github.com/Shakya47/pip-it-up",
     npmUrl: "https://www.npmjs.com/package/@pip-it-up/core",
     siteUrl: "https://pipitup.dev",
-    video: { src: "/videos/pip-it-up-demo.mp4", poster: "/videos/pip-it-up-poster.webp", caption: "Pip-It-Up in 55 seconds", credit: "Music: Sascha Ende, ende.app (CC BY 4.0)" },
+    video: { src: "/videos/pip-it-up-demo.mp4", poster: "/videos/pip-it-up-poster.webp", caption: "Keep a reply window on top while switching tabs" },
     hasSandbox: true
   },
   {
@@ -69,7 +94,8 @@ export const selectedProjects: ProjectItem[] = [
     metrics: { label: "Headless, themeable", value: "SENTENCE-LEVEL DIFFING" },
     href: "/work/unfold-mdx",
     githubUrl: "https://github.com/Shakya47/unfold-mdx",
-    npmUrl: "https://www.npmjs.com/package/@unfold-mdx/react"
+    npmUrl: "https://www.npmjs.com/package/@unfold-mdx/react",
+    siteUrl: "https://unfold.saurabhshakya.dev"
   },
   {
     id: "note-it-down",
@@ -84,7 +110,8 @@ export const selectedProjects: ProjectItem[] = [
     href: "/work/note-it-down",
     githubUrl: "https://github.com/Shakya47/note-it-down",
     storeUrl: "https://chromewebstore.google.com/detail/mjehcejdcfanadklffmdifdmpdacfmie",
-    video: { src: "/videos/note-it-down-demo.mp4", poster: "/videos/note-it-down-poster.webp", caption: "Note It Down in 47 seconds", credit: "Music: Sascha Ende, ende.app (CC BY 4.0)" }
+    siteUrl: "https://nid.saurabhshakya.dev",
+    video: { src: "/videos/note-it-down-demo.mp4", poster: "/videos/note-it-down-poster.webp", caption: "Keep a note on top and sync it to your phone" }
   }
 ];
 
@@ -96,10 +123,11 @@ export const careerChronicle: CareerItem[] = [
     period: "Dec 2023 – Present",
     current: true,
     highlights: [
-      "Led frontend architecture and performance optimization for a cloud-native lending platform serving top-5 US banks, owning end-to-end delivery across UI, API design, and production debugging.",
+      "Led frontend architecture and performance optimization for a cloud-native lending platform serving large US banks, owning end-to-end delivery across UI, API design, and production debugging.",
       "Re-architected a critical pricing engine pipeline across Angular and Kotlin APIs, cutting response time by 89% (9 min to ~1 min) and payload size from 240 MB to ~3 MB, eliminating UI freezes and enabling real-time data exploration.",
       "Built Concession Management, a pricing-exception approval workflow, end-to-end across 3 repositories using Angular, TypeScript, Kotlin, Spring Boot, Java, and MongoDB, delivering 18 REST API endpoints for the approver queue, multi-round negotiation, document upload, and bulk approvals.",
       "Designed role-based access control (RBAC) with tier-based approval rules that prevent self-approval, enforced by one shared authorization check across all read and write paths with automated tests that fail the build on any mismatch; fixed 4 pricing-accuracy defects, including one that saved the wrong negotiated amount.",
+      "Mitigated a Jackson vulnerability by upgrading Spring Boot services to patched versions and resolving issues caused by the upgrades.",
       "Drove a 48% reduction in bundle size and improved rendering performance by optimizing Angular change detection, introducing route-level lazy loading, and adding component-level memoization."
     ]
   },
@@ -137,6 +165,14 @@ export const careerChronicle: CareerItem[] = [
 ];
 
 export const contributions: ContributionItem[] = [
+  {
+    date: "JAN 2027",
+    title: "How OneDock puts interactive tools inside AI chat",
+    summary: "How an MCP tool call opens a bill splitter you can adjust inside the conversation.",
+    tags: ["Article", "MCP Apps"],
+    kind: "article",
+    url: "/work/onedock#technical-deep-dive"
+  },
   {
     date: "DEC 2026",
     title: "unfold-mdx (@unfold-mdx/react): Progressive-depth prose & code for React and MDX",

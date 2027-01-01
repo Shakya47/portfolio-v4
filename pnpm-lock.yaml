@@ -18,11 +18,11 @@ importers:
         specifier: ^3.7.3
         version: 3.7.3
       '@pip-it-up/core':
-        specifier: ^0.1.10
-        version: 0.1.10
+        specifier: ^0.4.1
+        version: 0.4.1
       '@pip-it-up/react':
-        specifier: ^0.1.10
-        version: 0.1.10(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+        specifier: ^0.4.1
+        version: 0.4.1(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       '@tailwindcss/vite':
         specifier: ^4.3.2
         version: 4.3.2(vite@8.1.2(@types/node@24.13.2)(esbuild@0.28.1)(jiti@2.7.0))
@@ -662,11 +662,13 @@ packages:
   '@oxc-project/types@0.137.0':
     resolution: {integrity: sha512-WT+Gb24i8hmvo85AIv2oEYouEXkRlKAlT9WaCa3TfLgNCN+GhrJOGZuIlMouAh38Qe4QOx26eUOVsq70qXrywA==}
 
-  '@pip-it-up/core@0.1.10':
-    resolution: {integrity: sha512-d+07sn/A3uuP4Nx5yVdc7s+2M4k5YGPjyTJDB6h8nJ0VIX8E3Ihb2UrAdyF6/BZ0qSC4635849Nfh7aVJ20tYw==}
+  '@pip-it-up/core@0.4.1':
+    resolution: {integrity: sha512-jH83cC4oE3ZrtgMf8CvCyUVJBNSjosuiYdajT4FyPXogrbviw0VY8FFiOOW7GQMlOZG8htTaLg7PeIXRhE2pNw==}
+    engines: {node: '>=20'}
 
-  '@pip-it-up/react@0.1.10':
-    resolution: {integrity: sha512-/wFj6adVVp6BPPauI6vFsy1s4DYiNw3syouzLIETepe6FE/zxFPzwHc9q+w3Wfdan4Ya5GS09ypcODpRIvafwQ==}
+  '@pip-it-up/react@0.4.1':
+    resolution: {integrity: sha512-BRjukHVR4UZn0fSVvzmUruWYp0TpIdCcw1558tmCa2DdtcxuP2jKhhFsXOf37m7YEmnJOE5xevWs0g2hs18GAw==}
+    engines: {node: '>=20'}
     peerDependencies:
       react: '>=18'
       react-dom: '>=18'
@@ -2794,11 +2796,11 @@ snapshots:
 
   '@oxc-project/types@0.137.0': {}
 
-  '@pip-it-up/core@0.1.10': {}
+  '@pip-it-up/core@0.4.1': {}
 
-  '@pip-it-up/react@0.1.10(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+  '@pip-it-up/react@0.4.1(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
     dependencies:
-      '@pip-it-up/core': 0.1.10
+      '@pip-it-up/core': 0.4.1
       react: 19.2.7
       react-dom: 19.2.7(react@19.2.7)
 
